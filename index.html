@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Umrah Guide</title>
+<meta name="description" content="A simple, offline step-by-step Umrah guide for first-timers (Shafi'i).">
+<meta name="theme-color" content="#1d5c47">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Umrah Guide">
+<link rel="stylesheet" href="styles.css">
+<script>
+  // Apply saved theme/text size before first paint (no flash)
+  (function () {
+    try {
+      var t = localStorage.getItem('ug.theme') || 'auto';
+      var dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.documentElement.style.setProperty('--scale', localStorage.getItem('ug.scale') || '1');
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+<header class="topbar">
+  <h1 id="title">Umrah Steps</h1>
+  <button class="icon-btn" id="textSmaller" aria-label="Smaller text">A−</button>
+  <button class="icon-btn" id="textBigger" aria-label="Bigger text">A+</button>
+</header>
+
+<main>
+
+<!-- =================================================== STEPS -->
+<section class="screen active" id="screen-steps" data-title="Umrah Steps">
+
+  <div class="seg" role="tablist" aria-label="Umrah steps">
+    <button data-step="1" class="on"><b>1</b>Ihram</button>
+    <button data-step="2"><b>2</b>Tawaf</button>
+    <button data-step="3"><b>3</b>Sa'i</button>
+    <button data-step="4"><b>4</b>Hair</button>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="step-panel on" data-panel="1">
+    <div class="step-title"><div class="num">1</div><h2>Enter Ihram</h2></div>
+    <p class="muted">Do this <strong>before</strong> you cross the Miqat boundary. From Madinah, that's at your hotel or Bir Ali. On a direct flight to Jeddah, it's on the plane.</p>
+
+    <div class="card action"><div class="n">a</div><div class="body">
+      <h3>Get clean</h3>
+      <p>Trim your nails and remove underarm and private hair. Then take a full ritual shower (<span class="term">Ghusl</span>) with the intention <em>"Ghusl Sunat Ihram"</em>. Women on their period do this too, for cleanliness.</p>
+      <p class="muted">Use <strong>unscented</strong> soap. You may put perfume on your <em>body</em> now, but not on the Ihram cloth.</p>
+    </div></div>
+
+    <div class="card action"><div class="n">b</div><div class="body">
+      <h3>Get dressed</h3>
+      <ul>
+        <li><strong>Men:</strong> <strong>Take off your underwear.</strong> Wrap one sheet from your navel to below your knees and hold it up with the belt. Put the other sheet over <strong>both</strong> shoulders. Wear open sandals.</li>
+        <li><strong>Women:</strong> Loose, modest clothes covering everything except your face and hands. Socks on. Keep your chin and wrists covered. No niqab touching the face, no gloves.</li>
+      </ul>
+    </div></div>
+
+    <div class="card action"><div class="n">c</div><div class="body">
+      <h3>Pray 2 units <span class="muted">(recommended)</span></h3>
+      <p>Pray 2 <span class="term">rak'ah</span> of <em>Sunat Ihram</em>: Surah al-Kafirun in the first, Surah al-Ikhlas in the second. Skip this right after Subuh or Asar prayer.</p>
+    </div></div>
+
+    <div class="card action"><div class="n">d</div><div class="body">
+      <h3>Make your intention at the Miqat</h3>
+      <p>Decide in your heart that you are starting Umrah, and say:</p>
+      <div class="ar">لَبَّيْكَ اللَّهُمَّ عُمْرَةً</div>
+      <div class="tr">Labbayka Allahumma 'Umratan</div>
+      <p class="mean">"Here I am, O Allah, for Umrah."</p>
+      <details>
+        <summary class="muted">Optional safety line (if you fear illness, a period or delays)</summary>
+        <div class="ar">اللَّهُمَّ مَحِلِّي حَيْثُ حَبَسْتَنِي</div>
+        <div class="tr">Allahumma mahilli haythu habastani</div>
+        <p class="mean">"O Allah, I will leave Ihram wherever You stop me." If something really does stop you from finishing, you can leave Ihram without a penalty (<span class="term">Ishtirat</span>).</p>
+      </details>
+    </div></div>
+
+    <div class="card action"><div class="n">e</div><div class="body">
+      <h3>Say the Talbiyah, again and again</h3>
+      <div class="ar">لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ</div>
+      <div class="tr">Labbayk Allahumma labbayk, labbayka la sharika laka labbayk, innal-hamda wan-ni'mata laka wal-mulk, la sharika lak.</div>
+      <p class="mean">"Here I am, O Allah, here I am. You have no partner. All praise, blessings and kingship are Yours."</p>
+      <p>Men say it in a normal raised voice; women say it quietly. Keep saying it until you're about to start Tawaf.</p>
+    </div></div>
+
+    <div class="box ok"><strong>You are now in Ihram.</strong> No perfume, cutting hair or nails, or arguing. Men can't wear fitted clothes or cover their head. See <a href="#" data-goto="more" data-open="rules">Ihram rules</a>.</div>
+    <button class="next-btn" data-next="2">Next: Tawaf →</button>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step-panel" data-panel="2">
+    <div class="step-title"><div class="num">2</div><h2>Tawaf: 7 rounds</h2></div>
+
+    <div class="card action"><div class="n">a</div><div class="body">
+      <h3>Before you go in</h3>
+      <ul>
+        <li><strong>Make sure you have Wudhu.</strong> Tawaf doesn't count without it.</li>
+        <li>Shoes in your bag. <strong>Take a photo of the gate number</strong> (save it in <a href="#" data-goto="more" data-open="notes">My notes</a>).</li>
+        <li>Right foot first, and say the <a href="#" data-goto="duas" data-dua="mosque">mosque du'a</a>.</li>
+        <li>When you first see the Kaaba, raise your hands and make your own du'a.</li>
+      </ul>
+    </div></div>
+
+    <div class="card action"><div class="n">b</div><div class="body">
+      <h3>Men: uncover your right shoulder</h3>
+      <p>Tuck the top sheet <strong>under your right armpit</strong> and put both ends over your left shoulder (<span class="term">Idtiba'</span>). Do this only during the 7 rounds.</p>
+    </div></div>
+
+    <div class="card action"><div class="n">c</div><div class="body">
+      <h3>Find the start line</h3>
+      <p>Start at the <strong>Black Stone</strong> corner (<span class="term">Hajar al-Aswad</span>). Look for the <strong>green light</strong> on the wall opposite it. Then turn so the <strong>Kaaba is on your left</strong>.</p>
+    </div></div>
+
+    <div class="card action"><div class="n">d</div><div class="body">
+      <h3>Start each round</h3>
+      <p>Face the Black Stone, raise your right hand towards it, and say:</p>
+      <div class="ar">بِسْمِ اللهِ وَاللهُ أَكْبَرُ</div>
+      <div class="tr">Bismillahi wallahu akbar</div>
+      <p class="mean">"In the name of Allah, and Allah is the Greatest."</p>
+      <p><strong>Don't push to touch or kiss the stone.</strong> Pointing is enough. You don't kiss your hand.</p>
+    </div></div>
+
+    <div class="card action"><div class="n">e</div><div class="body">
+      <h3>Walk 7 rounds, Kaaba on your left</h3>
+      <ul>
+        <li>Walk <strong>outside the low curved wall</strong> (<span class="term">Hijr Ismail</span>). A round through it doesn't count.</li>
+        <li>Don't touch or lean on the sloping marble base of the Kaaba.</li>
+        <li><strong>Men:</strong> walk briskly in rounds 1–3 if there's space (<span class="term">Ramal</span>), then normally.</li>
+        <li><strong>Say anything:</strong> there's no fixed du'a per round. Pray in your own words and language.</li>
+        <li>At the corner before the Black Stone (<span class="term">Rukn al-Yamani</span>), touch it with your right hand if it's easy. Otherwise just walk on. Then say <a href="#" data-goto="duas" data-dua="rabbana">Rabbana atina…</a></li>
+      </ul>
+      <button class="next-btn" data-goto="counter" data-mode="tawaf" style="margin-top:6px">Open Tawaf counter</button>
+    </div></div>
+
+    <div class="box"><strong>Lost Wudhu?</strong> Step out calmly, take Wudhu again, come back, and continue from the start of the round you were on. The rounds you finished still count.<br><strong>Not sure of the count?</strong> Go with the lower number.</div>
+
+    <div class="card action"><div class="n">f</div><div class="body">
+      <h3>After the 7th round</h3>
+      <ol>
+        <li><strong>Men: cover your right shoulder again.</strong></li>
+        <li><strong>Pray 2 units</strong> behind <span class="term">Maqam Ibrahim</span>, or anywhere further back if it's crowded: al-Kafirun, then al-Ikhlas.</li>
+        <li><strong>Drink Zamzam.</strong> Face the Kaaba, say Bismillah, drink in 3 sips, say Alhamdulillah, and make du'a.</li>
+      </ol>
+    </div></div>
+    <button class="next-btn" data-next="3">Next: Sa'i →</button>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step-panel" data-panel="3">
+    <div class="step-title"><div class="num">3</div><h2>Sa'i: 7 walks</h2></div>
+    <p class="muted">Follow the signs to <strong>Safa</strong>. You walk between Safa and Marwah inside a long corridor, about 3 km in total. Wudhu is good to have but not required.</p>
+
+    <div class="card action"><div class="n">a</div><div class="body">
+      <h3>At Safa (first time only)</h3>
+      <div class="ar">إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللهِ، أَبْدَأُ بِمَا بَدَأَ اللهُ بِهِ</div>
+      <div class="tr">Innas-Safa wal-Marwata min sha'a'irillah. Abda'u bima bada'Allahu bih.</div>
+      <p class="mean">"Safa and Marwah are among the symbols of Allah. I begin with what Allah began with."</p>
+      <p>Face the Kaaba, raise your hands, say Allahu Akbar ×3 and the <a href="#" data-goto="duas" data-dua="safa">Safa dhikr</a>, then make your own du'a.</p>
+    </div></div>
+
+    <div class="card action"><div class="n">b</div><div class="body">
+      <h3>Walk 7 times</h3>
+      <ul>
+        <li><strong>Safa → Marwah is 1. Marwah → Safa is 2.</strong></li>
+        <li><strong>Men:</strong> jog lightly between the two <strong>green lights</strong> if it's safe. Women walk normally.</li>
+        <li>At each end, face the Kaaba, raise your hands and make du'a.</li>
+      </ul>
+      <table class="tbl">
+        <tr><th>Walk</th><th>From → To</th></tr>
+        <tr><td>1</td><td>Safa → Marwah</td></tr>
+        <tr><td>2</td><td>Marwah → Safa</td></tr>
+        <tr><td>3</td><td>Safa → Marwah</td></tr>
+        <tr><td>4</td><td>Marwah → Safa</td></tr>
+        <tr><td>5</td><td>Safa → Marwah</td></tr>
+        <tr><td>6</td><td>Marwah → Safa</td></tr>
+        <tr class="hl"><td>7</td><td>Safa → Marwah: finish at Marwah</td></tr>
+      </table>
+      <button class="next-btn" data-goto="counter" data-mode="sai" style="margin-top:0">Open Sa'i counter</button>
+    </div></div>
+    <div class="box warn"><strong>Common mistake:</strong> Safa → Marwah → Safa is <strong>2</strong>, not 1. You always <strong>finish at Marwah</strong>.</div>
+    <button class="next-btn" data-next="4">Next: Cut hair →</button>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step-panel" data-panel="4">
+    <div class="step-title"><div class="num">4</div><h2>Cut your hair</h2></div>
+    <p>This takes you out of Ihram (<span class="term">Tahallul</span>). <strong>Until then, all Ihram rules still apply.</strong></p>
+
+    <div class="card action"><div class="n">♂</div><div class="body">
+      <h3>Men</h3>
+      <ul>
+        <li><strong>Shave the whole head (best).</strong> Use a licensed barber near Marwah (Clock Tower or Safwah malls) with a <strong>new blade</strong>.</li>
+        <li><strong>Or trim</strong> evenly all over your head.</li>
+      </ul>
+    </div></div>
+
+    <div class="card action"><div class="n">♀</div><div class="body">
+      <h3>Women</h3>
+      <p>Never shave. In private, gather the ends of your hair and cut <strong>1–2 cm</strong> (a fingertip's length).</p>
+    </div></div>
+
+    <div class="box ok" style="font-size:1.05em"><strong>Alhamdulillah, your Umrah is complete!</strong> All Ihram rules are lifted. Shower, put on normal clothes, and wear perfume if you like.</div>
+    <button class="next-btn" data-reset-steps>Back to Step 1</button>
+  </div>
+</section>
+
+<!-- =================================================== COUNTER -->
+<section class="screen" id="screen-counter" data-title="Counter">
+  <div class="mode" role="tablist">
+    <button data-mode="tawaf" class="on">Tawaf</button>
+    <button data-mode="sai">Sa'i</button>
+  </div>
+
+  <div class="counter card">
+    <div class="ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="10"/>
+        <circle class="bar" id="ringBar" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round"
+                stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+      </svg>
+      <div class="val"><div class="big" id="countBig">0</div><div class="of" id="countOf">of 7 done</div></div>
+    </div>
+    <div class="direction" id="direction"></div>
+    <div class="hint" id="hint"></div>
+    <button class="tap" id="tapBtn">Round 1 done</button>
+    <div class="row">
+      <button id="undoBtn">↶ Undo</button>
+      <button id="resetBtn">Reset</button>
+    </div>
+    <div class="toggle-line">
+      <span>Keep screen on</span>
+      <input type="checkbox" id="wakeToggle" style="width:22px;height:22px;accent-color:var(--green)">
+    </div>
+  </div>
+
+  <div class="card done-box" id="doneTawaf">
+    <h3 style="margin-top:0">✅ Tawaf done! Next:</h3>
+    <ol>
+      <li><strong>Men: cover your right shoulder.</strong></li>
+      <li>Pray 2 units behind Maqam Ibrahim (or anywhere behind it).</li>
+      <li>Drink Zamzam and make du'a.</li>
+      <li>Go to Safa for Sa'i.</li>
+    </ol>
+    <button class="next-btn" data-mode-switch="sai">Start Sa'i counter</button>
+  </div>
+  <div class="card done-box" id="doneSai">
+    <h3 style="margin-top:0">✅ Sa'i done at Marwah! Next:</h3>
+    <p>Make your final du'a, then <strong>cut your hair</strong> to finish your Umrah.</p>
+    <button class="next-btn" data-goto="steps" data-step-go="4">See Step 4: cut hair</button>
+  </div>
+  <p class="muted">The count is saved, so it's safe if your screen locks or the app closes.</p>
+</section>
+
+<!-- =================================================== DU'AS -->
+<section class="screen" id="screen-duas" data-title="Du'as">
+  <p class="muted">Arabic, how to say it, and what it means. You can always add your own du'a in any language.</p>
+
+  <div class="card dua" id="dua-talbiyah">
+    <div class="when">1. Talbiyah: from your intention until Tawaf</div>
+    <div class="ar">لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ</div>
+    <div class="tr">Labbayk Allahumma labbayk, labbayka la sharika laka labbayk, innal-hamda wan-ni'mata laka wal-mulk, la sharika lak.</div>
+    <div class="mean">"Here I am, O Allah, here I am. Here I am, You have no partner, here I am. All praise, blessings and kingship belong to You. You have no partner."</div>
+  </div>
+
+  <div class="card dua" id="dua-niyyah">
+    <div class="when">2. Intention for Umrah: at the Miqat</div>
+    <div class="ar">نَوَيْتُ الْعُمْرَةَ وَأَحْرَمْتُ بِهَا لِلّٰهِ تَعَالَى</div>
+    <div class="tr">Nawaitul 'Umrata wa ahramtu biha lillahi Ta'ala</div>
+    <div class="mean">"I intend to perform Umrah and enter Ihram for it, for the sake of Allah." (Or simply: <em>Labbayka Allahumma 'Umratan</em>.)</div>
+  </div>
+
+  <div class="card dua" id="dua-mosque">
+    <div class="when">3. Entering the mosque</div>
+    <div class="ar">بِسْمِ اللهِ وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللهِ، اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ</div>
+    <div class="tr">Bismillahi was-salatu was-salamu 'ala Rasulillah. Allahummaftah li abwaba rahmatik.</div>
+    <div class="mean">"In the name of Allah, and peace and blessings on the Messenger of Allah. O Allah, open the doors of Your mercy for me."</div>
+  </div>
+
+  <div class="card dua" id="dua-kaaba">
+    <div class="when">4. First seeing the Kaaba: raise your hands and make du'a</div>
+    <div class="ar">اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ فَحَيِّنَا رَبَّنَا بِالسَّلَامِ</div>
+    <div class="tr">Allahumma Antas-Salam, wa minkas-salam, fahayyina Rabbana bis-salam.</div>
+    <div class="mean">"O Allah, You are Peace and peace comes from You, so greet us, our Lord, with peace."</div>
+  </div>
+
+  <div class="card dua" id="dua-istilam">
+    <div class="when">5. Start of each Tawaf round, facing the Black Stone</div>
+    <div class="ar">بِسْمِ اللهِ وَاللهُ أَكْبَرُ</div>
+    <div class="tr">Bismillahi wallahu akbar</div>
+    <div class="mean">"In the name of Allah, and Allah is the Greatest."</div>
+  </div>
+
+  <div class="card dua" id="dua-rabbana">
+    <div class="when">6. Between the Yemeni corner and the Black Stone</div>
+    <div class="ar">رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ</div>
+    <div class="tr">Rabbana atina fid-dunya hasanah, wa fil-akhirati hasanah, wa qina 'adhaban-nar.</div>
+    <div class="mean">"Our Lord, give us good in this world and good in the Hereafter, and protect us from the Fire."</div>
+  </div>
+
+  <div class="card dua" id="dua-safa-start">
+    <div class="when">7. Going up Safa (first time only)</div>
+    <div class="ar">إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللهِ، أَبْدَأُ بِمَا بَدَأَ اللهُ بِهِ</div>
+    <div class="tr">Innas-Safa wal-Marwata min sha'a'irillah. Abda'u bima bada'Allahu bih.</div>
+    <div class="mean">"Safa and Marwah are among the symbols of Allah. I begin with what Allah began with."</div>
+  </div>
+
+  <div class="card dua" id="dua-safa">
+    <div class="when">8. On Safa and Marwah, facing the Kaaba</div>
+    <div class="ar">اللهُ أَكْبَرُ، اللهُ أَكْبَرُ، اللهُ أَكْبَرُ. لَا إِلٰهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. لَا إِلٰهَ إِلَّا اللهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ</div>
+    <div class="tr">Allahu Akbar ×3. La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa Huwa 'ala kulli shay'in Qadir. La ilaha illallahu wahdah, anjaza wa'dah, wa nasara 'abdah, wa hazamal-ahzaba wahdah.</div>
+    <div class="mean">"Allah is the Greatest (3×). There is no god but Allah alone, with no partner. His is the kingship and the praise, and He has power over everything. There is no god but Allah alone. He kept His promise, helped His servant, and defeated the enemy armies alone."</div>
+  </div>
+
+  <div class="card dua" id="dua-salam">
+    <div class="when">9. Greeting the Prophet ﷺ in Madinah</div>
+    <div class="ar">اَلسَّلَامُ عَلَيْكَ يَا رَسُولَ اللهِ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ</div>
+    <div class="tr">Assalamu 'alayka ya Rasulallah, wa rahmatullahi wa barakatuh</div>
+    <div class="mean">"Peace be upon you, O Messenger of Allah, and the mercy and blessings of Allah."</div>
+  </div>
+</section>
+
+<!-- =================================================== CHECKLIST -->
+<section class="screen" id="screen-check" data-title="Checklist">
+  <p class="muted">Your ticks are saved on this phone.</p>
+  <div id="checklists"></div>
+  <div class="row"><button id="clearChecks">Untick everything</button></div>
+</section>
+
+<!-- =================================================== MORE -->
+<section class="screen" id="screen-more" data-title="More">
+
+  <div class="card install-tip" id="installTip">
+    <strong>📲 Install this guide on your phone</strong>
+    <p id="installText" style="margin:6px 0 8px"></p>
+    <button class="next-btn" id="installBtn" style="display:none;margin:0">Install app</button>
+  </div>
+
+  <details class="card" id="more-notes">
+    <summary><span class="emoji">📝</span>My notes (gate, meeting point, hotel)</summary>
+    <div class="inner">
+      <p class="muted">Saved on this phone only. For example: "Entered gate 79 (King Fahd). Meet under the Clock Tower entrance. Hotel: …"</p>
+      <textarea id="notes" placeholder="Type your notes here…"></textarea>
+    </div>
+  </details>
+
+  <details class="card" id="more-rules">
+    <summary><span class="emoji">🚫</span>Ihram rules: not allowed / allowed</summary>
+    <div class="inner">
+      <p class="muted">These rules apply from your intention until you cut your hair.</p>
+      <div class="box warn"><strong>Not allowed: everyone</strong>
+        <ul>
+          <li>Cutting or pulling out hair, or cutting nails</li>
+          <li>Any perfume, scented soap, wipes or lotion</li>
+          <li>Intimacy with your spouse, or getting married</li>
+          <li>Hunting, or cutting plants in Makkah's holy area</li>
+          <li>Arguing, swearing, hurting others</li>
+        </ul>
+        <strong>Men only:</strong> no sewn or fitted clothes (shirts, trousers, <strong>underwear</strong>, socks), nothing covering the head, no closed shoes.<br>
+        <strong>Women only:</strong> no niqab touching the face, no gloves.
+      </div>
+      <div class="box ok"><strong>Still allowed</strong>
+        <ul>
+          <li>Watch, glasses, rings, hearing aids, money belt, bag</li>
+          <li>Umbrella, shade, roof over your head</li>
+          <li>Showering gently with water or unscented soap</li>
+          <li>Changing into your clean second set of Ihram</li>
+          <li>Perfume put on your body <em>before</em> your intention</li>
+        </ul>
+      </div>
+      <div class="box"><strong>Broke a rule by accident?</strong> Stop straight away. Mistakes made by forgetting or not knowing usually have no penalty in the Shafi'i school. If you did it on purpose or you're unsure, ask your group leader or an ustaz/ustazah, as you may need to pay a penalty (<span class="term">Dam</span>).</div>
+    </div>
+  </details>
+
+  <details class="card" id="more-miqat">
+    <summary><span class="emoji">📍</span>Where is the Miqat?</summary>
+    <div class="inner">
+      <h3>From Madinah</h3>
+      <p><strong>Bir Ali</strong> (Dhul Hulayfah). Put on Ihram at your hotel and make your intention at the Bir Ali mosque, or on the train when it leaves Madinah.</p>
+      <h3>Flying from Malaysia straight to Jeddah</h3>
+      <p>Crossed in the air, about <strong>30–45 minutes before landing</strong>. Put on Ihram before boarding (or at least 2 hours before landing), and make your intention when the crew announces the Miqat.</p>
+      <div class="box warn"><strong>Don't wait until Jeddah airport.</strong> Jeddah is already past the boundary.</div>
+      <h3>Another Umrah while in Makkah</h3>
+      <p>Go out to <strong>Masjid Aisha (Tan'im)</strong>, about 7.5 km away, or Ji'ranah. Make your intention there and come back. Check Nusuk for permits.</p>
+    </div>
+  </details>
+
+  <details class="card" id="more-women">
+    <summary><span class="emoji">👩</span>Women &amp; elderly pilgrims</summary>
+    <div class="inner">
+      <ul>
+        <li><strong>Period starts before or at the Miqat:</strong> still enter Ihram (shower, dress, intention, Talbiyah). Wait at your hotel and don't enter the mosque. When your period ends, take Ghusl, then do Tawaf, Sa'i and cut your hair.</li>
+        <li><strong>Tight dates:</strong> talk to your doctor 4–6 weeks before travelling about tablets that delay your period.</li>
+        <li><strong>Walking is hard:</strong> Tawaf and Sa'i can be done in a wheelchair (free ones at some gates if family pushes, or hire an official pusher in a numbered vest) or on an electric scooter on the upper floors.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="card" id="more-madinah">
+    <summary><span class="emoji">🕌</span>Visiting Madinah</summary>
+    <div class="inner">
+      <ul>
+        <li><strong>Keep your voice low</strong> in the Prophet's Mosque (Masjid an-Nabawi).</li>
+        <li><strong>Rawdah:</strong> have your Nusuk QR permit ready. Men and women have separate times. Pray 2 units calmly and make du'a.</li>
+        <li><strong>Greeting the Prophet ﷺ:</strong> walk calmly past and say the <a href="#" data-goto="duas" data-dua="salam">salam</a>. Move a little right: <em>"Assalamu 'alayka ya Aba Bakr as-Siddiq"</em>. A little more: <em>"Assalamu 'alayka ya 'Umar ibn al-Khattab"</em>. Face the Qiblah for your own du'a.</li>
+        <li><strong>Masjid Quba:</strong> take Wudhu at your hotel, go there and pray 2 units. It carries the reward of an Umrah.</li>
+        <li><strong>Mount Uhud:</strong> greet Hamzah and the martyrs.</li>
+        <li><strong>Jannat al-Baqi':</strong> the cemetery next to the mosque where many Companions are buried.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="card" id="more-mistakes">
+    <summary><span class="emoji">⚠️</span>Common mistakes &amp; safety tips</summary>
+    <div class="inner">
+      <ul>
+        <li><strong>Waiting until Jeddah airport to start Ihram.</strong> Too late.</li>
+        <li><strong>Men praying with the right shoulder bare.</strong> Only bare it during the 7 rounds.</li>
+        <li><strong>Hotel or toilet soap is often scented.</strong> Carry your own unscented soap.</li>
+        <li><strong>Losing count.</strong> Use the counter in this app. If unsure, go with the lower number.</li>
+        <li><strong>Getting lost.</strong> Photograph your gate number and agree on a meeting point outside (e.g. the Clock Tower entrance).</li>
+        <li><strong>Heat and throat.</strong> Sip room-temperature (not cold) Zamzam. Rest between Zuhur and Asar.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="card" id="more-rukun">
+    <summary><span class="emoji">⚖️</span>Must-do vs required (Shafi'i)</summary>
+    <div class="inner">
+      <p><strong>Must-do (<span class="term">Rukun</span>):</strong> Umrah isn't complete without it.<br><strong>Required (<span class="term">Wajib</span>):</strong> if you miss it, Umrah still counts, but you pay a penalty (<span class="term">Dam</span>: a goat or sheep slaughtered in Makkah, or fasting).</p>
+      <table class="tbl">
+        <tr><th>Part</th><th>Type</th></tr>
+        <tr><td>Intention (Niyyah)</td><td><strong>Must-do</strong></td></tr>
+        <tr><td>Tawaf (7 rounds, with Wudhu)</td><td><strong>Must-do</strong></td></tr>
+        <tr><td>Sa'i (7 walks)</td><td><strong>Must-do</strong></td></tr>
+        <tr><td>Cutting hair</td><td><strong>Must-do</strong></td></tr>
+        <tr><td>Correct order</td><td><strong>Must-do</strong></td></tr>
+        <tr><td>Ihram before the Miqat</td><td>Required</td></tr>
+        <tr><td>Keeping the Ihram rules</td><td>Required</td></tr>
+      </table>
+    </div>
+  </details>
+
+  <details class="card" id="more-glossary">
+    <summary><span class="emoji">📖</span>Glossary: what words mean</summary>
+    <div class="inner">
+      <input type="search" class="search" id="glossSearch" placeholder="Search, e.g. Wudhu, Dam, Rawdah…">
+      <dl class="gloss" id="glossList"></dl>
+    </div>
+  </details>
+
+  <details class="card" id="more-settings">
+    <summary><span class="emoji">⚙️</span>Settings</summary>
+    <div class="inner">
+      <div class="settings-row"><span>Theme</span>
+        <div class="pill" id="themePill">
+          <button data-theme="auto">Auto</button><button data-theme="light">Light</button><button data-theme="dark">Dark</button>
+        </div>
+      </div>
+      <div class="settings-row"><span>Text size</span>
+        <div class="pill" id="sizePill">
+          <button data-scale="0.9">S</button><button data-scale="1">M</button><button data-scale="1.15">L</button><button data-scale="1.3">XL</button>
+        </div>
+      </div>
+      <div class="settings-row"><span>Offline ready</span><span id="offlineState" class="muted">Checking…</span></div>
+    </div>
+  </details>
+
+  <details class="card" id="more-about">
+    <summary><span class="emoji">ℹ️</span>About this guide</summary>
+    <div class="inner">
+      <p>A simplified Umrah guide for first-timers from Malaysia, following the Shafi'i school. It works offline once you've opened it.</p>
+      <p class="muted">Visa, permit and health rules change often: check with your agent, the Nusuk app or the Saudi Ministry of Health before you travel. For religious rulings, ask a qualified ustaz/ustazah. Please have the Arabic text checked by someone fluent before relying on it.</p>
+      <p class="muted">Nothing you type or tick leaves your phone. No tracking.</p>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<nav class="nav" aria-label="Main">
+  <button data-tab="steps" class="on" aria-label="Steps">
+    <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.5"/><circle cx="4.5" cy="12" r="1.5"/><circle cx="4.5" cy="18" r="1.5"/></svg>Steps</button>
+  <button data-tab="counter" aria-label="Counter">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Counter</button>
+  <button data-tab="duas" aria-label="Du'as">
+    <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h6"/></svg>Du'as</button>
+  <button data-tab="check" aria-label="Checklist">
+    <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 12 2.5 2.5L16 9"/></svg>Checklist</button>
+  <button data-tab="more" aria-label="More">
+    <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
