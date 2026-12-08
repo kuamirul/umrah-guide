@@ -17,6 +17,15 @@
     toast._t = setTimeout(() => t.classList.remove('show'), 2200);
   }
 
+  /* Jump to an element, leaving room for the sticky header (instant: works everywhere) */
+  function jumpTo(el, center) {
+    if (!el) return;
+    const head = $('.topbar').offsetHeight + 8;
+    const r = el.getBoundingClientRect();
+    const top = center ? r.top + window.scrollY - (window.innerHeight - r.height) / 2 : r.top + window.scrollY - head;
+    window.scrollTo({ top: Math.max(0, top) });
+  }
+
   /* ---------------- Tabs (bottom nav) ---------------- */
   const onShow = {}; // per-tab hooks, filled in below
   function showTab(name, opts = {}) {
@@ -55,11 +64,11 @@
     if (a.dataset.stepGo) showStep(a.dataset.stepGo);
     if (a.dataset.dua) {
       const el = document.getElementById('dua-' + a.dataset.dua);
-      if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+      if (el) setTimeout(() => jumpTo(el, true), 30);
     }
     if (a.dataset.open) {
       const d = document.getElementById('more-' + a.dataset.open);
-      if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }
+      if (d) { d.open = true; setTimeout(() => jumpTo(d), 30); }
     }
   });
 
@@ -400,6 +409,40 @@
     offlineState.textContent = 'Not supported in this browser';
   }
 
+  /* ---------------- Gate guides (data in gates.js) ---------------- */
+  (function renderGates() {
+    const G = window.GATES;
+    if (!G) return;
+    const been = store.get('gates', {});
+    $$('[data-gates]').forEach(wrap => {
+      const city = wrap.dataset.gates;
+      wrap.innerHTML = '';
+      const intro = document.createElement('p');
+      intro.className = 'muted';
+      intro.textContent = 'Tick the places you have been to. ' + G.credit;
+      wrap.append(intro);
+      (G[city] || []).forEach((sec, si) => {
+        const h = document.createElement('div'); h.className = 'gate-sec'; h.textContent = sec.section;
+        wrap.append(h);
+        sec.items.forEach((it, ii) => {
+          const key = city + ':' + si + ':' + ii;
+          const lab = document.createElement('label'); lab.className = 'gate';
+          const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!been[key];
+          cb.addEventListener('change', () => { if (cb.checked) been[key] = true; else delete been[key]; store.set('gates', been); });
+          const body = document.createElement('div');
+          const g = document.createElement('div'); g.className = 'g'; g.textContent = it.gate;
+          const n = document.createElement('div'); n.className = 'n'; n.textContent = it.name;
+          body.append(g, n);
+          (it.notes || []).forEach(t => { const p = document.createElement('div'); p.className = 'note'; p.textContent = t; body.append(p); });
+          if (it.warn) { const w = document.createElement('div'); w.className = 'note warn-t'; w.textContent = '⚠️ ' + it.warn; body.append(w); }
+          if (it.ok) { const o = document.createElement('div'); o.className = 'note ok-t'; o.textContent = '✓ ' + it.ok; body.append(o); }
+          lab.append(cb, body);
+          wrap.append(lab);
+        });
+      });
+    });
+  })();
+
   /* ---------------- My Trip (stored only on this device) ---------------- */
   const trip = (function () {
     const view = $('#tripView'), edit = $('#tripEdit'), fileIn = $('#tripFile');
@@ -522,7 +565,7 @@
           const lbl = prev && /^\d+$/.test(prev.label) ? String(+prev.label + 1) : '';
           d.days.push({ date: prev && prev.date ? addDays(prev.date, 1) : todayStr(), label: lbl, place: prev ? prev.place : '', plan: '' });
           drawDays();
-          daysWrap.lastElementChild.previousElementSibling.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          jumpTo(daysWrap.lastElementChild.previousElementSibling, true);
         }));
         daysWrap.append(addB);
       }
@@ -574,7 +617,7 @@
     onShow.trip = () => {
       if (edit.hidden) renderView();
       const t = $('#tripToday');
-      if (t) setTimeout(() => t.scrollIntoView({ block: 'center' }), 30);
+      if (t) setTimeout(() => jumpTo(t, true), 30);
     };
     renderView();
     renderToday();

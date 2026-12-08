@@ -1,10 +1,11 @@
 /* Offline support: caches the whole guide on first visit.
    When you change any file, bump VERSION so phones fetch the new copy. */
-const VERSION = 'umrah-guide-v2';
+const VERSION = 'umrah-guide-v3b';
 const FILES = [
   './',
   './index.html',
   './styles.css',
+  './gates.js',
   './app.js',
   './manifest.webmanifest',
   './icons/icon-192.png',

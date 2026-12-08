@@ -282,3 +282,14 @@ input[type="date"] {
 .edit-day .row2 input[type="date"] { flex: 1; min-width: 0; }
 .edit-day .del { border: 0; background: transparent; color: var(--warn); font-size: 1.3rem; padding: 4px 8px; }
 .edit-day textarea { min-height: 70px; margin-top: 8px; }
+
+/* ===== Gate guide ===== */
+.gate-sec { margin: 14px 0 4px; font-size: .78em; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.gate { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.gate input { width: 22px; height: 22px; accent-color: var(--green); flex: none; margin-top: 2px; }
+.gate .g { font-weight: 750; }
+.gate .n { color: var(--green); font-weight: 600; }
+.gate .note { font-size: .9em; color: var(--muted); }
+.gate .warn-t { color: var(--warn); }
+.gate .ok-t { color: var(--green); }
+.gate input:checked ~ div .g::after { content: "  ✓ been"; color: var(--green); font-size: .8em; }
