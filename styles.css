@@ -262,7 +262,7 @@ textarea { min-height: 120px; resize: vertical; }
 .day .place { font-weight: 700; }
 .day .plan { white-space: pre-wrap; margin-top: 2px; }
 .day.today { border: 2px solid var(--gold); }
-.day.today .meta::after { content: " · TODAY"; color: var(--gold); font-weight: 700; }
+.day.today .meta::after { content: " · " attr(data-today); color: var(--gold); font-weight: 700; }
 .day.past { opacity: .6; }
 .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 .btns button { flex: 1 1 45%; padding: 11px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-weight: 600; }
@@ -292,4 +292,9 @@ input[type="date"] {
 .gate .note { font-size: .9em; color: var(--muted); }
 .gate .warn-t { color: var(--warn); }
 .gate .ok-t { color: var(--green); }
-.gate input:checked ~ div .g::after { content: "  ✓ been"; color: var(--green); font-size: .8em; }
+.gate input:checked ~ div .g::after { content: "  ✓ " attr(data-been); color: var(--green); font-size: .8em; }
+
+/* ===== Language: show only the chosen language ===== */
+html[data-lang="ms"] [data-l="en"],
+html:not([data-lang="ms"]) [data-l="ms"] { display: none !important; }
+#langBtn { font-size: .85rem; letter-spacing: .02em; }

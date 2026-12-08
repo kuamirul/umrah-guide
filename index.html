@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My Umrah Guide</title>
-<meta name="description" content="A simple, offline step-by-step Umrah guide for first-timers (Shafi'i).">
+<meta name="description" content="A simple, offline step-by-step Umrah guide for first-timers (Shafi'i). English and Bahasa Melayu.">
 <meta name="theme-color" content="#1d5c47">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
@@ -15,21 +15,30 @@
 <meta name="apple-mobile-web-app-title" content="Umrah Guide">
 <link rel="stylesheet" href="styles.css">
 <script>
-  // Apply saved theme/text size before first paint (no flash)
+  // Apply saved theme / text size / language before first paint (no flash)
   (function () {
+    var r = document.documentElement;
     try {
       var t = localStorage.getItem('ug.theme') || 'auto';
       var dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      document.documentElement.style.setProperty('--scale', localStorage.getItem('ug.scale') || '1');
-    } catch (e) {}
+      r.dataset.theme = dark ? 'dark' : 'light';
+      r.style.setProperty('--scale', localStorage.getItem('ug.scale') || '1');
+      var l = localStorage.getItem('ug.lang') || (/^ms|^id/i.test(navigator.language || '') ? 'ms' : 'en');
+      r.dataset.lang = l; r.lang = l;
+    } catch (e) { r.dataset.lang = 'en'; }
   })();
 </script>
 </head>
 <body>
+<!--
+  TRANSLATIONS: every piece of text comes as a pair:
+    <… data-l="en">English</…>  followed by  <… data-l="ms">Bahasa Melayu</…>
+  Only the chosen language is shown. Arabic and transliteration have no data-l, so they always show.
+-->
 
 <header class="topbar">
   <h1 id="title">Umrah Steps</h1>
+  <button class="icon-btn" id="langBtn" aria-label="Language / Bahasa"><span data-l="en">BM</span><span data-l="ms">EN</span></button>
   <button class="icon-btn" id="textSmaller" aria-label="Smaller text">A−</button>
   <button class="icon-btn" id="textBigger" aria-label="Bigger text">A+</button>
 </header>
@@ -37,189 +46,243 @@
 <main>
 
 <!-- =================================================== STEPS -->
-<section class="screen active" id="screen-steps" data-title="Umrah Steps">
+<section class="screen active" id="screen-steps" data-title="Umrah Steps" data-title-ms="Langkah Umrah">
 
   <a href="#" class="card today-card" id="todayCard" data-goto="trip" hidden></a>
 
   <div class="seg" role="tablist" aria-label="Umrah steps">
     <button data-step="1" class="on"><b>1</b>Ihram</button>
     <button data-step="2"><b>2</b>Tawaf</button>
-    <button data-step="3"><b>3</b>Sa'i</button>
-    <button data-step="4"><b>4</b>Hair</button>
+    <button data-step="3"><b>3</b><span data-l="en">Sa'i</span><span data-l="ms">Saie</span></button>
+    <button data-step="4"><b>4</b><span data-l="en">Hair</span><span data-l="ms">Tahallul</span></button>
   </div>
 
   <!-- STEP 1 -->
   <div class="step-panel on" data-panel="1">
-    <div class="step-title"><div class="num">1</div><h2>Enter Ihram</h2></div>
-    <p class="muted">Do this <strong>before</strong> you cross the Miqat boundary. From Madinah, that's at your hotel or Bir Ali. On a direct flight to Jeddah, it's on the plane.</p>
+    <div class="step-title"><div class="num">1</div><h2 data-l="en">Enter Ihram</h2><h2 data-l="ms">Berihram</h2></div>
+    <p class="muted" data-l="en">Do this <strong>before</strong> you cross the Miqat boundary. From Madinah, that's at your hotel or Bir Ali. On a direct flight to Jeddah, it's on the plane.</p>
+    <p class="muted" data-l="ms">Lakukan <strong>sebelum</strong> melepasi sempadan Miqat. Dari Madinah: di hotel atau Bir Ali. Jika terbang terus ke Jeddah: di dalam kapal terbang.</p>
 
     <div class="card action"><div class="n">a</div><div class="body">
-      <h3>Get clean</h3>
-      <p>Trim your nails and remove underarm and private hair. Then take a full ritual shower (<span class="term">Ghusl</span>) with the intention <em>"Ghusl Sunat Ihram"</em>. Women on their period do this too, for cleanliness.</p>
-      <p class="muted">Use <strong>unscented</strong> soap. You may put perfume on your <em>body</em> now, but not on the Ihram cloth.</p>
+      <h3 data-l="en">Get clean</h3><h3 data-l="ms">Bersihkan diri</h3>
+      <p data-l="en">Trim your nails and remove underarm and private hair. Then take a full ritual shower (<span class="term">Ghusl</span>) with the intention <em>"Ghusl Sunat Ihram"</em>. Women on their period do this too, for cleanliness.</p>
+      <p data-l="ms">Potong kuku, cukur bulu ketiak dan bulu ari-ari. Kemudian mandi dengan niat <em>"mandi sunat ihram"</em>. Wanita yang haid juga mandi, untuk kebersihan.</p>
+      <p class="muted" data-l="en">Use <strong>unscented</strong> soap. You may put perfume on your <em>body</em> now, but not on the Ihram cloth.</p>
+      <p class="muted" data-l="ms">Guna sabun <strong>tanpa bau</strong>. Boleh pakai wangian pada <em>badan</em> sekarang, tetapi bukan pada kain ihram.</p>
     </div></div>
 
     <div class="card action"><div class="n">b</div><div class="body">
-      <h3>Get dressed</h3>
-      <ul>
+      <h3 data-l="en">Get dressed</h3><h3 data-l="ms">Pakai pakaian ihram</h3>
+      <ul data-l="en">
         <li><strong>Men:</strong> <strong>Take off your underwear.</strong> Wrap one sheet from your navel to below your knees and hold it up with the belt. Put the other sheet over <strong>both</strong> shoulders. Wear open sandals.</li>
         <li><strong>Women:</strong> Loose, modest clothes covering everything except your face and hands. Socks on. Keep your chin and wrists covered. No niqab touching the face, no gloves.</li>
+      </ul>
+      <ul data-l="ms">
+        <li><strong>Lelaki:</strong> <strong>Tanggalkan seluar dalam.</strong> Lilit sehelai kain dari pusat hingga bawah lutut dan ikat dengan tali pinggang. Selimpang sehelai lagi di atas <strong>kedua-dua</strong> bahu. Pakai selipar terbuka.</li>
+        <li><strong>Wanita:</strong> Pakaian longgar yang menutup aurat kecuali muka dan tapak tangan. Pakai stokin. Pastikan dagu dan pergelangan tangan tertutup. Tiada purdah yang menyentuh muka, tiada sarung tangan.</li>
       </ul>
     </div></div>
 
     <div class="card action"><div class="n">c</div><div class="body">
-      <h3>Pray 2 units <span class="muted">(recommended)</span></h3>
-      <p>Pray 2 <span class="term">rak'ah</span> of <em>Sunat Ihram</em>: Surah al-Kafirun in the first, Surah al-Ikhlas in the second. Skip this right after Subuh or Asar prayer.</p>
+      <h3 data-l="en">Pray 2 units <span class="muted">(recommended)</span></h3><h3 data-l="ms">Solat sunat 2 rakaat <span class="muted">(digalakkan)</span></h3>
+      <p data-l="en">Pray 2 <span class="term">rak'ah</span> of <em>Sunat Ihram</em>: Surah al-Kafirun in the first, Surah al-Ikhlas in the second. Skip this right after Subuh or Asar prayer.</p>
+      <p data-l="ms">Solat <em>sunat ihram</em> 2 rakaat: surah al-Kafirun dalam rakaat pertama, surah al-Ikhlas dalam rakaat kedua. Jangan lakukan selepas solat Subuh atau Asar.</p>
     </div></div>
 
     <div class="card action"><div class="n">d</div><div class="body">
-      <h3>Make your intention at the Miqat</h3>
-      <p>Decide in your heart that you are starting Umrah, and say:</p>
+      <h3 data-l="en">Make your intention at the Miqat</h3><h3 data-l="ms">Berniat di Miqat</h3>
+      <p data-l="en">Decide in your heart that you are starting Umrah, and say:</p>
+      <p data-l="ms">Niat dalam hati untuk mengerjakan umrah, dan lafazkan:</p>
       <div class="ar">لَبَّيْكَ اللَّهُمَّ عُمْرَةً</div>
       <div class="tr">Labbayka Allahumma 'Umratan</div>
-      <p class="mean">"Here I am, O Allah, for Umrah."</p>
+      <p class="mean" data-l="en">"Here I am, O Allah, for Umrah."</p>
+      <p class="mean" data-l="ms">"Aku sahut seruan-Mu ya Allah, untuk umrah."</p>
       <details>
-        <summary class="muted">Optional safety line (if you fear illness, a period or delays)</summary>
+        <summary class="muted"><span data-l="en">Optional safety line (if you fear illness, a period or delays)</span><span data-l="ms">Syarat tambahan (jika bimbang sakit, haid atau kelewatan)</span></summary>
         <div class="ar">اللَّهُمَّ مَحِلِّي حَيْثُ حَبَسْتَنِي</div>
         <div class="tr">Allahumma mahilli haythu habastani</div>
-        <p class="mean">"O Allah, I will leave Ihram wherever You stop me." If something really does stop you from finishing, you can leave Ihram without a penalty (<span class="term">Ishtirat</span>).</p>
+        <p class="mean" data-l="en">"O Allah, I will leave Ihram wherever You stop me." If something really does stop you from finishing, you can leave Ihram without a penalty (<span class="term">Ishtirat</span>).</p>
+        <p class="mean" data-l="ms">"Ya Allah, tempat aku bertahallul ialah di mana Engkau menghalangku." Jika benar-benar terhalang daripada menyempurnakan umrah, anda boleh keluar ihram tanpa dam (<span class="term">isytirat</span>).</p>
       </details>
     </div></div>
 
     <div class="card action"><div class="n">e</div><div class="body">
-      <h3>Say the Talbiyah, again and again</h3>
+      <h3 data-l="en">Say the Talbiyah, again and again</h3><h3 data-l="ms">Baca talbiah berulang kali</h3>
       <div class="ar">لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ</div>
       <div class="tr">Labbayk Allahumma labbayk, labbayka la sharika laka labbayk, innal-hamda wan-ni'mata laka wal-mulk, la sharika lak.</div>
-      <p class="mean">"Here I am, O Allah, here I am. You have no partner. All praise, blessings and kingship are Yours."</p>
-      <p>Men say it in a normal raised voice; women say it quietly. Keep saying it until you're about to start Tawaf.</p>
+      <p class="mean" data-l="en">"Here I am, O Allah, here I am. You have no partner. All praise, blessings and kingship are Yours."</p>
+      <p class="mean" data-l="ms">"Aku sahut seruan-Mu ya Allah, aku sahut seruan-Mu. Tiada sekutu bagi-Mu. Segala puji, nikmat dan kerajaan adalah milik-Mu."</p>
+      <p data-l="en">Men say it in a normal raised voice; women say it quietly. Keep saying it until you're about to start Tawaf.</p>
+      <p data-l="ms">Lelaki membaca dengan suara sederhana kuat; wanita membaca perlahan. Teruskan hingga hendak memulakan tawaf.</p>
     </div></div>
 
-    <div class="box ok"><strong>You are now in Ihram.</strong> No perfume, cutting hair or nails, or arguing. Men can't wear fitted clothes or cover their head. See <a href="#" data-goto="more" data-open="rules">Ihram rules</a>.</div>
-    <button class="next-btn" data-next="2">Next: Tawaf →</button>
+    <div class="box ok" data-l="en"><strong>You are now in Ihram.</strong> No perfume, cutting hair or nails, or arguing. Men can't wear fitted clothes or cover their head. See <a href="#" data-goto="more" data-open="rules">Ihram rules</a>.</div>
+    <div class="box ok" data-l="ms"><strong>Anda kini dalam ihram.</strong> Tiada wangian, memotong rambut atau kuku, atau bertengkar. Lelaki tidak boleh memakai pakaian berjahit atau menutup kepala. Lihat <a href="#" data-goto="more" data-open="rules">larangan ihram</a>.</div>
+    <button class="next-btn" data-next="2"><span data-l="en">Next: Tawaf →</span><span data-l="ms">Seterusnya: Tawaf →</span></button>
   </div>
 
   <!-- STEP 2 -->
   <div class="step-panel" data-panel="2">
-    <div class="step-title"><div class="num">2</div><h2>Tawaf: 7 rounds</h2></div>
+    <div class="step-title"><div class="num">2</div><h2 data-l="en">Tawaf: 7 rounds</h2><h2 data-l="ms">Tawaf: 7 pusingan</h2></div>
 
     <div class="card action"><div class="n">a</div><div class="body">
-      <h3>Before you go in</h3>
-      <ul>
+      <h3 data-l="en">Before you go in</h3><h3 data-l="ms">Sebelum masuk</h3>
+      <ul data-l="en">
         <li><strong>Make sure you have Wudhu.</strong> Tawaf doesn't count without it.</li>
         <li>Shoes in your bag. <strong>Take a photo of the gate number</strong> (save it in <a href="#" data-goto="more" data-open="notes">My notes</a>). For gates that lead straight to the Kaaba, see the <a href="#" data-goto="more" data-open="gates-makkah">gate guide</a>.</li>
         <li>Right foot first, and say the <a href="#" data-goto="duas" data-dua="mosque">mosque du'a</a>.</li>
         <li>When you first see the Kaaba, raise your hands and make your own du'a.</li>
       </ul>
+      <ul data-l="ms">
+        <li><strong>Pastikan ada wuduk.</strong> Tawaf tidak sah tanpa wuduk.</li>
+        <li>Simpan kasut dalam beg. <strong>Ambil gambar nombor pintu</strong> (simpan dalam <a href="#" data-goto="more" data-open="notes">Nota saya</a>). Untuk pintu yang terus ke Kaabah, lihat <a href="#" data-goto="more" data-open="gates-makkah">panduan pintu</a>.</li>
+        <li>Masuk dengan kaki kanan dan baca <a href="#" data-goto="duas" data-dua="mosque">doa masuk masjid</a>.</li>
+        <li>Apabila mula melihat Kaabah, angkat tangan dan berdoalah.</li>
+      </ul>
     </div></div>
 
     <div class="card action"><div class="n">b</div><div class="body">
-      <h3>Men: uncover your right shoulder</h3>
-      <p>Tuck the top sheet <strong>under your right armpit</strong> and put both ends over your left shoulder (<span class="term">Idtiba'</span>). Do this only during the 7 rounds.</p>
+      <h3 data-l="en">Men: uncover your right shoulder</h3><h3 data-l="ms">Lelaki: dedahkan bahu kanan</h3>
+      <p data-l="en">Tuck the top sheet <strong>under your right armpit</strong> and put both ends over your left shoulder (<span class="term">Idtiba'</span>). Do this only during the 7 rounds.</p>
+      <p data-l="ms">Letakkan kain atas <strong>di bawah ketiak kanan</strong> dan kedua-dua hujungnya di atas bahu kiri (<span class="term">idtiba'</span>). Hanya semasa 7 pusingan tawaf.</p>
     </div></div>
 
     <div class="card action"><div class="n">c</div><div class="body">
-      <h3>Find the start line</h3>
-      <p>Start at the <strong>Black Stone</strong> corner (<span class="term">Hajar al-Aswad</span>). Look for the <strong>green light</strong> on the wall opposite it. Then turn so the <strong>Kaaba is on your left</strong>.</p>
+      <h3 data-l="en">Find the start line</h3><h3 data-l="ms">Cari garisan mula</h3>
+      <p data-l="en">Start at the <strong>Black Stone</strong> corner (<span class="term">Hajar al-Aswad</span>). Look for the <strong>green light</strong> on the wall opposite it. Then turn so the <strong>Kaaba is on your left</strong>.</p>
+      <p data-l="ms">Mula di penjuru <strong>Hajar Aswad</strong>. Cari <strong>lampu hijau</strong> di dinding bertentangan dengannya. Kemudian pusing supaya <strong>Kaabah di sebelah kiri</strong> anda.</p>
     </div></div>
 
     <div class="card action"><div class="n">d</div><div class="body">
-      <h3>Start each round</h3>
-      <p>Face the Black Stone, raise your right hand towards it, and say:</p>
+      <h3 data-l="en">Start each round</h3><h3 data-l="ms">Mula setiap pusingan</h3>
+      <p data-l="en">Face the Black Stone, raise your right hand towards it, and say:</p>
+      <p data-l="ms">Hadap Hajar Aswad, angkat tangan kanan ke arahnya (istilam), dan sebut:</p>
       <div class="ar">بِسْمِ اللهِ وَاللهُ أَكْبَرُ</div>
       <div class="tr">Bismillahi wallahu akbar</div>
-      <p class="mean">"In the name of Allah, and Allah is the Greatest."</p>
-      <p><strong>Don't push to touch or kiss the stone.</strong> Pointing is enough. You don't kiss your hand.</p>
+      <p class="mean" data-l="en">"In the name of Allah, and Allah is the Greatest."</p>
+      <p class="mean" data-l="ms">"Dengan nama Allah, dan Allah Maha Besar."</p>
+      <p data-l="en"><strong>Don't push to touch or kiss the stone.</strong> Pointing is enough. You don't kiss your hand.</p>
+      <p data-l="ms"><strong>Jangan berasak untuk menyentuh atau mencium Hajar Aswad.</strong> Isyarat dari jauh sudah memadai. Tidak perlu mengucup tangan.</p>
     </div></div>
 
     <div class="card action"><div class="n">e</div><div class="body">
-      <h3>Walk 7 rounds, Kaaba on your left</h3>
-      <ul>
+      <h3 data-l="en">Walk 7 rounds, Kaaba on your left</h3><h3 data-l="ms">Tawaf 7 pusingan, Kaabah di sebelah kiri</h3>
+      <ul data-l="en">
         <li>Walk <strong>outside the low curved wall</strong> (<span class="term">Hijr Ismail</span>). A round through it doesn't count.</li>
         <li>Don't touch or lean on the sloping marble base of the Kaaba.</li>
         <li><strong>Men:</strong> walk briskly in rounds 1–3 if there's space (<span class="term">Ramal</span>), then normally.</li>
         <li><strong>Say anything:</strong> there's no fixed du'a per round. Pray in your own words and language.</li>
         <li>At the corner before the Black Stone (<span class="term">Rukn al-Yamani</span>), touch it with your right hand if it's easy. Otherwise just walk on. Then say <a href="#" data-goto="duas" data-dua="rabbana">Rabbana atina…</a></li>
       </ul>
-      <button class="next-btn" data-goto="counter" data-mode="tawaf" style="margin-top:6px">Open Tawaf counter</button>
+      <ul data-l="ms">
+        <li>Tawaf <strong>di luar tembok separa bulatan</strong> (<span class="term">Hijir Ismail</span>). Pusingan yang melalui dalamnya tidak sah.</li>
+        <li>Jangan sentuh atau bersandar pada tapak marmar yang condong di dinding Kaabah (syazarwan).</li>
+        <li><strong>Lelaki:</strong> berjalan cepat dengan langkah pendek pada pusingan 1–3 jika ada ruang (<span class="term">ramal</span>), kemudian berjalan biasa.</li>
+        <li><strong>Baca apa sahaja:</strong> tiada doa khusus bagi setiap pusingan. Berdoalah dengan bahasa dan kata-kata sendiri.</li>
+        <li>Di penjuru sebelum Hajar Aswad (<span class="term">Rukun Yamani</span>), sentuh dengan tangan kanan jika mudah. Jika tidak, teruskan berjalan. Kemudian baca <a href="#" data-goto="duas" data-dua="rabbana">Rabbana atina…</a></li>
+      </ul>
+      <button class="next-btn" data-goto="counter" data-mode="tawaf" style="margin-top:6px"><span data-l="en">Open Tawaf counter</span><span data-l="ms">Buka kiraan tawaf</span></button>
     </div></div>
 
-    <div class="box"><strong>Lost Wudhu?</strong> Step out calmly, take Wudhu again, come back, and continue from the start of the round you were on. The rounds you finished still count.<br><strong>Not sure of the count?</strong> Go with the lower number.</div>
+    <div class="box" data-l="en"><strong>Lost Wudhu?</strong> Step out calmly, take Wudhu again, come back, and continue from the start of the round you were on. The rounds you finished still count.<br><strong>Not sure of the count?</strong> Go with the lower number.</div>
+    <div class="box" data-l="ms"><strong>Terbatal wuduk?</strong> Keluar dengan tenang, ambil wuduk semula, kembali dan sambung dari awal pusingan yang terhenti. Pusingan yang sudah selesai tetap dikira.<br><strong>Ragu-ragu bilangan pusingan?</strong> Ambil bilangan yang lebih sedikit.</div>
 
     <div class="card action"><div class="n">f</div><div class="body">
-      <h3>After the 7th round</h3>
-      <ol>
+      <h3 data-l="en">After the 7th round</h3><h3 data-l="ms">Selepas pusingan ke-7</h3>
+      <ol data-l="en">
         <li><strong>Men: cover your right shoulder again.</strong></li>
         <li><strong>Pray 2 units</strong> behind <span class="term">Maqam Ibrahim</span>, or anywhere further back if it's crowded: al-Kafirun, then al-Ikhlas.</li>
         <li><strong>Drink Zamzam.</strong> Face the Kaaba, say Bismillah, drink in 3 sips, say Alhamdulillah, and make du'a.</li>
       </ol>
+      <ol data-l="ms">
+        <li><strong>Lelaki: tutup semula bahu kanan.</strong></li>
+        <li><strong>Solat sunat tawaf 2 rakaat</strong> di belakang <span class="term">Makam Ibrahim</span>, atau di mana-mana di belakangnya jika sesak: al-Kafirun, kemudian al-Ikhlas.</li>
+        <li><strong>Minum air zamzam.</strong> Hadap Kaabah, baca Bismillah, minum dalam 3 teguk, sebut Alhamdulillah dan berdoa.</li>
+      </ol>
     </div></div>
-    <button class="next-btn" data-next="3">Next: Sa'i →</button>
+    <button class="next-btn" data-next="3"><span data-l="en">Next: Sa'i →</span><span data-l="ms">Seterusnya: Saie →</span></button>
   </div>
 
   <!-- STEP 3 -->
   <div class="step-panel" data-panel="3">
-    <div class="step-title"><div class="num">3</div><h2>Sa'i: 7 walks</h2></div>
-    <p class="muted">Follow the signs to <strong>Safa</strong>. You walk between Safa and Marwah inside a long corridor, about 3 km in total. Wudhu is good to have but not required.</p>
+    <div class="step-title"><div class="num">3</div><h2 data-l="en">Sa'i: 7 walks</h2><h2 data-l="ms">Saie: 7 kali</h2></div>
+    <p class="muted" data-l="en">Follow the signs to <strong>Safa</strong>. You walk between Safa and Marwah inside a long corridor, about 3 km in total. Wudhu is good to have but not required.</p>
+    <p class="muted" data-l="ms">Ikut papan tanda ke <strong>Safa</strong>. Saie dilakukan di sepanjang koridor antara Safa dan Marwah, kira-kira 3 km kesemuanya. Berwuduk adalah sunat, bukan wajib.</p>
 
     <div class="card action"><div class="n">a</div><div class="body">
-      <h3>At Safa (first time only)</h3>
+      <h3 data-l="en">At Safa (first time only)</h3><h3 data-l="ms">Di Safa (kali pertama sahaja)</h3>
       <div class="ar">إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللهِ، أَبْدَأُ بِمَا بَدَأَ اللهُ بِهِ</div>
       <div class="tr">Innas-Safa wal-Marwata min sha'a'irillah. Abda'u bima bada'Allahu bih.</div>
-      <p class="mean">"Safa and Marwah are among the symbols of Allah. I begin with what Allah began with."</p>
-      <p>Face the Kaaba, raise your hands, say Allahu Akbar ×3 and the <a href="#" data-goto="duas" data-dua="safa">Safa dhikr</a>, then make your own du'a.</p>
+      <p class="mean" data-l="en">"Safa and Marwah are among the symbols of Allah. I begin with what Allah began with."</p>
+      <p class="mean" data-l="ms">"Sesungguhnya Safa dan Marwah adalah antara syiar Allah. Aku mulakan dengan apa yang Allah mulakan."</p>
+      <p data-l="en">Face the Kaaba, raise your hands, say Allahu Akbar ×3 and the <a href="#" data-goto="duas" data-dua="safa">Safa dhikr</a>, then make your own du'a.</p>
+      <p data-l="ms">Hadap Kaabah, angkat tangan, sebut Allahu Akbar ×3 dan <a href="#" data-goto="duas" data-dua="safa">zikir di Safa</a>, kemudian berdoalah.</p>
     </div></div>
 
     <div class="card action"><div class="n">b</div><div class="body">
-      <h3>Walk 7 times</h3>
-      <ul>
+      <h3 data-l="en">Walk 7 times</h3><h3 data-l="ms">Berjalan 7 kali</h3>
+      <ul data-l="en">
         <li><strong>Safa → Marwah is 1. Marwah → Safa is 2.</strong></li>
         <li><strong>Men:</strong> jog lightly between the two <strong>green lights</strong> if it's safe. Women walk normally.</li>
         <li>At each end, face the Kaaba, raise your hands and make du'a.</li>
       </ul>
+      <ul data-l="ms">
+        <li><strong>Safa → Marwah dikira 1. Marwah → Safa dikira 2.</strong></li>
+        <li><strong>Lelaki:</strong> berlari-lari anak antara dua <strong>lampu hijau</strong> jika selamat. Wanita berjalan biasa.</li>
+        <li>Di setiap hujung, hadap Kaabah, angkat tangan dan berdoa.</li>
+      </ul>
       <table class="tbl">
-        <tr><th>Walk</th><th>From → To</th></tr>
+        <tr><th><span data-l="en">Walk</span><span data-l="ms">Kali</span></th><th><span data-l="en">From → To</span><span data-l="ms">Dari → Ke</span></th></tr>
         <tr><td>1</td><td>Safa → Marwah</td></tr>
         <tr><td>2</td><td>Marwah → Safa</td></tr>
         <tr><td>3</td><td>Safa → Marwah</td></tr>
         <tr><td>4</td><td>Marwah → Safa</td></tr>
         <tr><td>5</td><td>Safa → Marwah</td></tr>
         <tr><td>6</td><td>Marwah → Safa</td></tr>
-        <tr class="hl"><td>7</td><td>Safa → Marwah: finish at Marwah</td></tr>
+        <tr class="hl"><td>7</td><td>Safa → Marwah: <span data-l="en">finish at Marwah</span><span data-l="ms">tamat di Marwah</span></td></tr>
       </table>
-      <button class="next-btn" data-goto="counter" data-mode="sai" style="margin-top:0">Open Sa'i counter</button>
+      <button class="next-btn" data-goto="counter" data-mode="sai" style="margin-top:0"><span data-l="en">Open Sa'i counter</span><span data-l="ms">Buka kiraan saie</span></button>
     </div></div>
-    <div class="box warn"><strong>Common mistake:</strong> Safa → Marwah → Safa is <strong>2</strong>, not 1. You always <strong>finish at Marwah</strong>.</div>
-    <button class="next-btn" data-next="4">Next: Cut hair →</button>
+    <div class="box warn" data-l="en"><strong>Common mistake:</strong> Safa → Marwah → Safa is <strong>2</strong>, not 1. You always <strong>finish at Marwah</strong>.</div>
+    <div class="box warn" data-l="ms"><strong>Kesilapan biasa:</strong> Safa → Marwah → Safa ialah <strong>2 kali</strong>, bukan 1. Anda sentiasa <strong>tamat di Marwah</strong>.</div>
+    <button class="next-btn" data-next="4"><span data-l="en">Next: Cut hair →</span><span data-l="ms">Seterusnya: Tahallul →</span></button>
   </div>
 
   <!-- STEP 4 -->
   <div class="step-panel" data-panel="4">
-    <div class="step-title"><div class="num">4</div><h2>Cut your hair</h2></div>
-    <p>This takes you out of Ihram (<span class="term">Tahallul</span>). <strong>Until then, all Ihram rules still apply.</strong></p>
+    <div class="step-title"><div class="num">4</div><h2 data-l="en">Cut your hair</h2><h2 data-l="ms">Bercukur atau bergunting</h2></div>
+    <p data-l="en">This takes you out of Ihram (<span class="term">Tahallul</span>). <strong>Until then, all Ihram rules still apply.</strong></p>
+    <p data-l="ms">Ini mengeluarkan anda daripada ihram (<span class="term">tahallul</span>). <strong>Sebelum itu, semua larangan ihram masih terpakai.</strong></p>
 
     <div class="card action"><div class="n">♂</div><div class="body">
-      <h3>Men</h3>
-      <ul>
+      <h3 data-l="en">Men</h3><h3 data-l="ms">Lelaki</h3>
+      <ul data-l="en">
         <li><strong>Shave the whole head (best).</strong> Use a licensed barber near Marwah (Clock Tower or Safwah malls) with a <strong>new blade</strong>.</li>
         <li><strong>Or trim</strong> evenly all over your head.</li>
+      </ul>
+      <ul data-l="ms">
+        <li><strong>Bercukur seluruh kepala (paling afdal).</strong> Gunakan kedai gunting berlesen berhampiran Marwah (Clock Tower atau Safwah) yang menggunakan <strong>pisau cukur baharu</strong>.</li>
+        <li><strong>Atau gunting</strong> rambut sama rata di seluruh kepala.</li>
       </ul>
     </div></div>
 
     <div class="card action"><div class="n">♀</div><div class="body">
-      <h3>Women</h3>
-      <p>Never shave. In private, gather the ends of your hair and cut <strong>1–2 cm</strong> (a fingertip's length).</p>
+      <h3 data-l="en">Women</h3><h3 data-l="ms">Wanita</h3>
+      <p data-l="en">Never shave. In private, gather the ends of your hair and cut <strong>1–2 cm</strong> (a fingertip's length).</p>
+      <p data-l="ms">Wanita tidak bercukur. Di tempat tertutup, himpunkan hujung rambut dan gunting <strong>1–2 cm</strong> (sepanjang hujung jari).</p>
     </div></div>
 
-    <div class="box ok" style="font-size:1.05em"><strong>Alhamdulillah, your Umrah is complete!</strong> All Ihram rules are lifted. Shower, put on normal clothes, and wear perfume if you like.</div>
-    <button class="next-btn" data-reset-steps>Back to Step 1</button>
+    <div class="box ok" style="font-size:1.05em" data-l="en"><strong>Alhamdulillah, your Umrah is complete!</strong> All Ihram rules are lifted. Shower, put on normal clothes, and wear perfume if you like.</div>
+    <div class="box ok" style="font-size:1.05em" data-l="ms"><strong>Alhamdulillah, umrah anda telah selesai!</strong> Semua larangan ihram telah gugur. Mandi, pakai pakaian biasa, dan boleh memakai wangian.</div>
+    <button class="next-btn" data-reset-steps><span data-l="en">Back to Step 1</span><span data-l="ms">Kembali ke Langkah 1</span></button>
   </div>
 </section>
 
 <!-- =================================================== COUNTER -->
-<section class="screen" id="screen-counter" data-title="Counter">
+<section class="screen" id="screen-counter" data-title="Counter" data-title-ms="Kiraan">
   <div class="mode" role="tablist">
     <button data-mode="tawaf" class="on">Tawaf</button>
-    <button data-mode="sai">Sa'i</button>
+    <button data-mode="sai"><span data-l="en">Sa'i</span><span data-l="ms">Saie</span></button>
   </div>
 
   <div class="counter card">
@@ -229,144 +292,168 @@
         <circle class="bar" id="ringBar" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round"
                 stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
       </svg>
-      <div class="val"><div class="big" id="countBig">0</div><div class="of" id="countOf">of 7 done</div></div>
+      <div class="val"><div class="big" id="countBig">0</div><div class="of" id="countOf"></div></div>
     </div>
     <div class="direction" id="direction"></div>
     <div class="hint" id="hint"></div>
-    <button class="tap" id="tapBtn">Round 1 done</button>
+    <button class="tap" id="tapBtn"></button>
     <div class="row">
-      <button id="undoBtn">↶ Undo</button>
-      <button id="resetBtn">Reset</button>
+      <button id="undoBtn">↶ <span data-l="en">Undo</span><span data-l="ms">Batal</span></button>
+      <button id="resetBtn"><span data-l="en">Reset</span><span data-l="ms">Set semula</span></button>
     </div>
     <div class="toggle-line">
-      <span>Keep screen on</span>
+      <span><span data-l="en">Keep screen on</span><span data-l="ms">Skrin sentiasa menyala</span></span>
       <input type="checkbox" id="wakeToggle" style="width:22px;height:22px;accent-color:var(--green)">
     </div>
   </div>
 
   <div class="card done-box" id="doneTawaf">
-    <h3 style="margin-top:0">✅ Tawaf done! Next:</h3>
-    <ol>
+    <h3 style="margin-top:0" data-l="en">✅ Tawaf done! Next:</h3>
+    <h3 style="margin-top:0" data-l="ms">✅ Tawaf selesai! Seterusnya:</h3>
+    <ol data-l="en">
       <li><strong>Men: cover your right shoulder.</strong></li>
       <li>Pray 2 units behind Maqam Ibrahim (or anywhere behind it).</li>
       <li>Drink Zamzam and make du'a.</li>
       <li>Go to Safa for Sa'i.</li>
     </ol>
-    <button class="next-btn" data-mode-switch="sai">Start Sa'i counter</button>
+    <ol data-l="ms">
+      <li><strong>Lelaki: tutup bahu kanan.</strong></li>
+      <li>Solat sunat tawaf 2 rakaat di belakang Makam Ibrahim (atau di mana-mana di belakangnya).</li>
+      <li>Minum air zamzam dan berdoa.</li>
+      <li>Pergi ke Safa untuk saie.</li>
+    </ol>
+    <button class="next-btn" data-mode-switch="sai"><span data-l="en">Start Sa'i counter</span><span data-l="ms">Mula kiraan saie</span></button>
   </div>
   <div class="card done-box" id="doneSai">
-    <h3 style="margin-top:0">✅ Sa'i done at Marwah! Next:</h3>
-    <p>Make your final du'a, then <strong>cut your hair</strong> to finish your Umrah.</p>
-    <button class="next-btn" data-goto="steps" data-step-go="4">See Step 4: cut hair</button>
+    <h3 style="margin-top:0" data-l="en">✅ Sa'i done at Marwah! Next:</h3>
+    <h3 style="margin-top:0" data-l="ms">✅ Saie selesai di Marwah! Seterusnya:</h3>
+    <p data-l="en">Make your final du'a, then <strong>cut your hair</strong> to finish your Umrah.</p>
+    <p data-l="ms">Berdoa buat kali terakhir, kemudian <strong>bercukur atau bergunting</strong> untuk menyempurnakan umrah.</p>
+    <button class="next-btn" data-goto="steps" data-step-go="4"><span data-l="en">See Step 4: cut hair</span><span data-l="ms">Lihat Langkah 4: tahallul</span></button>
   </div>
-  <p class="muted">The count is saved, so it's safe if your screen locks or the app closes.</p>
+  <p class="muted" data-l="en">The count is saved, so it's safe if your screen locks or the app closes.</p>
+  <p class="muted" data-l="ms">Kiraan disimpan, jadi selamat walaupun skrin terkunci atau aplikasi ditutup.</p>
 </section>
 
 <!-- =================================================== DU'AS -->
-<section class="screen" id="screen-duas" data-title="Du'as">
-  <p class="muted">Arabic, how to say it, and what it means. You can always add your own du'a in any language.</p>
+<section class="screen" id="screen-duas" data-title="Du'as" data-title-ms="Doa">
+  <p class="muted" data-l="en">Arabic, how to say it, and what it means. You can always add your own du'a in any language.</p>
+  <p class="muted" data-l="ms">Teks Arab, cara sebutan dan maksudnya. Anda juga boleh berdoa dengan bahasa sendiri.</p>
 
   <div class="card dua" id="dua-talbiyah">
-    <div class="when">1. Talbiyah: from your intention until Tawaf</div>
+    <div class="when"><span data-l="en">1. Talbiyah: from your intention until Tawaf</span><span data-l="ms">1. Talbiah: dari niat hingga memulakan tawaf</span></div>
     <div class="ar">لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ</div>
     <div class="tr">Labbayk Allahumma labbayk, labbayka la sharika laka labbayk, innal-hamda wan-ni'mata laka wal-mulk, la sharika lak.</div>
-    <div class="mean">"Here I am, O Allah, here I am. Here I am, You have no partner, here I am. All praise, blessings and kingship belong to You. You have no partner."</div>
+    <div class="mean" data-l="en">"Here I am, O Allah, here I am. Here I am, You have no partner, here I am. All praise, blessings and kingship belong to You. You have no partner."</div>
+    <div class="mean" data-l="ms">"Aku sahut seruan-Mu ya Allah, aku sahut seruan-Mu. Aku sahut seruan-Mu, tiada sekutu bagi-Mu, aku sahut seruan-Mu. Sesungguhnya segala puji, nikmat dan kerajaan adalah milik-Mu. Tiada sekutu bagi-Mu."</div>
   </div>
 
   <div class="card dua" id="dua-niyyah">
-    <div class="when">2. Intention for Umrah: at the Miqat</div>
+    <div class="when"><span data-l="en">2. Intention for Umrah: at the Miqat</span><span data-l="ms">2. Niat umrah: di Miqat</span></div>
     <div class="ar">نَوَيْتُ الْعُمْرَةَ وَأَحْرَمْتُ بِهَا لِلّٰهِ تَعَالَى</div>
     <div class="tr">Nawaitul 'Umrata wa ahramtu biha lillahi Ta'ala</div>
-    <div class="mean">"I intend to perform Umrah and enter Ihram for it, for the sake of Allah." (Or simply: <em>Labbayka Allahumma 'Umratan</em>.)</div>
+    <div class="mean" data-l="en">"I intend to perform Umrah and enter Ihram for it, for the sake of Allah." (Or simply: <em>Labbayka Allahumma 'Umratan</em>.)</div>
+    <div class="mean" data-l="ms">"Sahaja aku berniat umrah dan berihram dengannya kerana Allah Taala." (Atau ringkasnya: <em>Labbayka Allahumma 'Umratan</em>.)</div>
   </div>
 
   <div class="card dua" id="dua-mosque">
-    <div class="when">3. Entering the mosque</div>
+    <div class="when"><span data-l="en">3. Entering the mosque</span><span data-l="ms">3. Masuk masjid</span></div>
     <div class="ar">بِسْمِ اللهِ وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللهِ، اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ</div>
     <div class="tr">Bismillahi was-salatu was-salamu 'ala Rasulillah. Allahummaftah li abwaba rahmatik.</div>
-    <div class="mean">"In the name of Allah, and peace and blessings on the Messenger of Allah. O Allah, open the doors of Your mercy for me."</div>
+    <div class="mean" data-l="en">"In the name of Allah, and peace and blessings on the Messenger of Allah. O Allah, open the doors of Your mercy for me."</div>
+    <div class="mean" data-l="ms">"Dengan nama Allah, selawat dan salam ke atas Rasulullah. Ya Allah, bukakanlah untukku pintu-pintu rahmat-Mu."</div>
   </div>
 
   <div class="card dua" id="dua-kaaba">
-    <div class="when">4. First seeing the Kaaba: raise your hands and make du'a</div>
+    <div class="when"><span data-l="en">4. First seeing the Kaaba: raise your hands and make du'a</span><span data-l="ms">4. Mula melihat Kaabah: angkat tangan dan berdoa</span></div>
     <div class="ar">اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ فَحَيِّنَا رَبَّنَا بِالسَّلَامِ</div>
     <div class="tr">Allahumma Antas-Salam, wa minkas-salam, fahayyina Rabbana bis-salam.</div>
-    <div class="mean">"O Allah, You are Peace and peace comes from You, so greet us, our Lord, with peace."</div>
+    <div class="mean" data-l="en">"O Allah, You are Peace and peace comes from You, so greet us, our Lord, with peace."</div>
+    <div class="mean" data-l="ms">"Ya Allah, Engkaulah Maha Sejahtera dan daripada-Mu kesejahteraan, maka hidupkanlah kami, wahai Tuhan kami, dengan kesejahteraan."</div>
   </div>
 
   <div class="card dua" id="dua-istilam">
-    <div class="when">5. Start of each Tawaf round, facing the Black Stone</div>
+    <div class="when"><span data-l="en">5. Start of each Tawaf round, facing the Black Stone</span><span data-l="ms">5. Setiap kali mula pusingan tawaf, menghadap Hajar Aswad</span></div>
     <div class="ar">بِسْمِ اللهِ وَاللهُ أَكْبَرُ</div>
     <div class="tr">Bismillahi wallahu akbar</div>
-    <div class="mean">"In the name of Allah, and Allah is the Greatest."</div>
+    <div class="mean" data-l="en">"In the name of Allah, and Allah is the Greatest."</div>
+    <div class="mean" data-l="ms">"Dengan nama Allah, dan Allah Maha Besar."</div>
   </div>
 
   <div class="card dua" id="dua-rabbana">
-    <div class="when">6. Between the Yemeni corner and the Black Stone</div>
+    <div class="when"><span data-l="en">6. Between the Yemeni corner and the Black Stone</span><span data-l="ms">6. Antara Rukun Yamani dan Hajar Aswad</span></div>
     <div class="ar">رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ</div>
     <div class="tr">Rabbana atina fid-dunya hasanah, wa fil-akhirati hasanah, wa qina 'adhaban-nar.</div>
-    <div class="mean">"Our Lord, give us good in this world and good in the Hereafter, and protect us from the Fire."</div>
+    <div class="mean" data-l="en">"Our Lord, give us good in this world and good in the Hereafter, and protect us from the Fire."</div>
+    <div class="mean" data-l="ms">"Wahai Tuhan kami, berikanlah kami kebaikan di dunia dan kebaikan di akhirat, dan peliharalah kami daripada azab neraka."</div>
   </div>
 
   <div class="card dua" id="dua-safa-start">
-    <div class="when">7. Going up Safa (first time only)</div>
+    <div class="when"><span data-l="en">7. Going up Safa (first time only)</span><span data-l="ms">7. Naik ke Safa (kali pertama sahaja)</span></div>
     <div class="ar">إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللهِ، أَبْدَأُ بِمَا بَدَأَ اللهُ بِهِ</div>
     <div class="tr">Innas-Safa wal-Marwata min sha'a'irillah. Abda'u bima bada'Allahu bih.</div>
-    <div class="mean">"Safa and Marwah are among the symbols of Allah. I begin with what Allah began with."</div>
+    <div class="mean" data-l="en">"Safa and Marwah are among the symbols of Allah. I begin with what Allah began with."</div>
+    <div class="mean" data-l="ms">"Sesungguhnya Safa dan Marwah adalah antara syiar Allah. Aku mulakan dengan apa yang Allah mulakan."</div>
   </div>
 
   <div class="card dua" id="dua-safa">
-    <div class="when">8. On Safa and Marwah, facing the Kaaba</div>
+    <div class="when"><span data-l="en">8. On Safa and Marwah, facing the Kaaba</span><span data-l="ms">8. Di atas Safa dan Marwah, menghadap Kaabah</span></div>
     <div class="ar">اللهُ أَكْبَرُ، اللهُ أَكْبَرُ، اللهُ أَكْبَرُ. لَا إِلٰهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. لَا إِلٰهَ إِلَّا اللهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ</div>
     <div class="tr">Allahu Akbar ×3. La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa Huwa 'ala kulli shay'in Qadir. La ilaha illallahu wahdah, anjaza wa'dah, wa nasara 'abdah, wa hazamal-ahzaba wahdah.</div>
-    <div class="mean">"Allah is the Greatest (3×). There is no god but Allah alone, with no partner. His is the kingship and the praise, and He has power over everything. There is no god but Allah alone. He kept His promise, helped His servant, and defeated the enemy armies alone."</div>
+    <div class="mean" data-l="en">"Allah is the Greatest (3×). There is no god but Allah alone, with no partner. His is the kingship and the praise, and He has power over everything. There is no god but Allah alone. He kept His promise, helped His servant, and defeated the enemy armies alone."</div>
+    <div class="mean" data-l="ms">"Allah Maha Besar (3×). Tiada Tuhan melainkan Allah yang Esa, tiada sekutu bagi-Nya. Bagi-Nya kerajaan dan bagi-Nya segala puji, dan Dia Maha Berkuasa atas segala sesuatu. Tiada Tuhan melainkan Allah yang Esa. Dia telah menunaikan janji-Nya, menolong hamba-Nya, dan mengalahkan tentera bersekutu dengan sendiri-Nya."</div>
   </div>
 
   <div class="card dua" id="dua-salam">
-    <div class="when">9. Greeting the Prophet ﷺ in Madinah</div>
+    <div class="when"><span data-l="en">9. Greeting the Prophet ﷺ in Madinah</span><span data-l="ms">9. Memberi salam kepada Rasulullah ﷺ di Madinah</span></div>
     <div class="ar">اَلسَّلَامُ عَلَيْكَ يَا رَسُولَ اللهِ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ</div>
     <div class="tr">Assalamu 'alayka ya Rasulallah, wa rahmatullahi wa barakatuh</div>
-    <div class="mean">"Peace be upon you, O Messenger of Allah, and the mercy and blessings of Allah."</div>
+    <div class="mean" data-l="en">"Peace be upon you, O Messenger of Allah, and the mercy and blessings of Allah."</div>
+    <div class="mean" data-l="ms">"Salam sejahtera ke atasmu wahai Rasulullah, serta rahmat Allah dan keberkatan-Nya."</div>
   </div>
 </section>
 
 <!-- =================================================== CHECKLIST -->
-<section class="screen" id="screen-check" data-title="Checklist">
-  <p class="muted">Your ticks are saved on this phone.</p>
+<section class="screen" id="screen-check" data-title="Checklist" data-title-ms="Senarai Semak">
+  <p class="muted" data-l="en">Your ticks are saved on this phone.</p>
+  <p class="muted" data-l="ms">Tanda anda disimpan dalam telefon ini.</p>
   <div id="checklists"></div>
-  <div class="row"><button id="clearChecks">Untick everything</button></div>
+  <div class="row"><button id="clearChecks"><span data-l="en">Untick everything</span><span data-l="ms">Buang semua tanda</span></button></div>
 </section>
 
 <!-- =================================================== MY TRIP -->
-<section class="screen" id="screen-trip" data-title="My Trip">
+<section class="screen" id="screen-trip" data-title="My Trip" data-title-ms="Trip Saya">
   <div id="tripView"></div>
   <div id="tripEdit" hidden></div>
   <input type="file" id="tripFile" accept="application/json,.json" hidden>
-  <p class="muted">🔒 Your trip is saved <strong>only on this phone</strong>. It is never uploaded. Use "Save a backup file" to keep a copy or move it to another phone.</p>
+  <p class="muted" data-l="en">🔒 Your trip is saved <strong>only on this phone</strong>. It is never uploaded. Use "Save a backup file" to keep a copy or move it to another phone.</p>
+  <p class="muted" data-l="ms">🔒 Trip anda disimpan <strong>dalam telefon ini sahaja</strong> dan tidak dimuat naik ke mana-mana. Guna "Simpan fail sandaran" untuk menyimpan salinan atau memindahkannya ke telefon lain.</p>
 </section>
 
 <!-- =================================================== MORE -->
-<section class="screen" id="screen-more" data-title="More">
+<section class="screen" id="screen-more" data-title="More" data-title-ms="Lagi">
 
   <div class="card install-tip" id="installTip">
-    <strong>📲 Install this guide on your phone</strong>
+    <strong>📲 <span data-l="en">Install this guide on your phone</span><span data-l="ms">Pasang panduan ini di telefon anda</span></strong>
     <p id="installText" style="margin:6px 0 8px"></p>
-    <button class="next-btn" id="installBtn" style="display:none;margin:0">Install app</button>
+    <button class="next-btn" id="installBtn" style="display:none;margin:0"><span data-l="en">Install app</span><span data-l="ms">Pasang aplikasi</span></button>
   </div>
 
   <details class="card" id="more-notes">
-    <summary><span class="emoji">📝</span>My notes (gate, meeting point, hotel)</summary>
+    <summary><span class="emoji">📝</span><span data-l="en">My notes (gate, meeting point, hotel)</span><span data-l="ms">Nota saya (pintu, tempat berkumpul, hotel)</span></summary>
     <div class="inner">
-      <p class="muted">Saved on this phone only. For example: "Entered gate 79 (King Fahd). Meet under the Clock Tower entrance. Hotel: …"</p>
-      <textarea id="notes" placeholder="Type your notes here…"></textarea>
+      <p class="muted" data-l="en">Saved on this phone only. For example: "Entered gate 79 (King Fahd). Meet under the Clock Tower entrance. Hotel: …"</p>
+      <p class="muted" data-l="ms">Disimpan dalam telefon ini sahaja. Contoh: "Masuk pintu 79 (King Fahd). Jumpa di pintu masuk Clock Tower. Hotel: …"</p>
+      <textarea id="notes" placeholder="Type your notes here…" data-ph-ms="Tulis nota anda di sini…"></textarea>
     </div>
   </details>
 
   <details class="card" id="more-rules">
-    <summary><span class="emoji">🚫</span>Ihram rules: not allowed / allowed</summary>
+    <summary><span class="emoji">🚫</span><span data-l="en">Ihram rules: not allowed / allowed</span><span data-l="ms">Larangan ihram: dilarang / dibenarkan</span></summary>
     <div class="inner">
-      <p class="muted">These rules apply from your intention until you cut your hair.</p>
-      <div class="box warn"><strong>Not allowed: everyone</strong>
+      <p class="muted" data-l="en">These rules apply from your intention until you cut your hair.</p>
+      <p class="muted" data-l="ms">Larangan ini bermula sejak berniat hingga bertahallul.</p>
+      <div class="box warn" data-l="en"><strong>Not allowed: everyone</strong>
         <ul>
           <li>Cutting or pulling out hair, or cutting nails</li>
           <li>Any perfume, scented soap, wipes or lotion</li>
@@ -377,7 +464,18 @@
         <strong>Men only:</strong> no sewn or fitted clothes (shirts, trousers, <strong>underwear</strong>, socks), nothing covering the head, no closed shoes.<br>
         <strong>Women only:</strong> no niqab touching the face, no gloves.
       </div>
-      <div class="box ok"><strong>Still allowed</strong>
+      <div class="box warn" data-l="ms"><strong>Dilarang: lelaki dan wanita</strong>
+        <ul>
+          <li>Memotong atau mencabut rambut dan bulu, atau memotong kuku</li>
+          <li>Sebarang wangian, sabun, tisu basah atau losyen berbau</li>
+          <li>Bersetubuh atau bermesra dengan pasangan, atau berkahwin</li>
+          <li>Berburu, atau memotong pokok di Tanah Haram Makkah</li>
+          <li>Bertengkar, mencarut, menyakiti orang lain</li>
+        </ul>
+        <strong>Lelaki sahaja:</strong> tiada pakaian berjahit yang mengikut bentuk badan (baju, seluar, <strong>seluar dalam</strong>, stokin), tiada penutup kepala, tiada kasut tertutup.<br>
+        <strong>Wanita sahaja:</strong> tiada purdah yang menyentuh muka, tiada sarung tangan.
+      </div>
+      <div class="box ok" data-l="en"><strong>Still allowed</strong>
         <ul>
           <li>Watch, glasses, rings, hearing aids, money belt, bag</li>
           <li>Umbrella, shade, roof over your head</li>
@@ -386,30 +484,46 @@
           <li>Perfume put on your body <em>before</em> your intention</li>
         </ul>
       </div>
-      <div class="box"><strong>Broke a rule by accident?</strong> Stop straight away. Mistakes made by forgetting or not knowing usually have no penalty in the Shafi'i school. If you did it on purpose or you're unsure, ask your group leader or an ustaz/ustazah, as you may need to pay a penalty (<span class="term">Dam</span>).</div>
+      <div class="box ok" data-l="ms"><strong>Masih dibenarkan</strong>
+        <ul>
+          <li>Jam tangan, cermin mata, cincin, alat bantu dengar, tali pinggang duit, beg</li>
+          <li>Payung, berteduh, bumbung di atas kepala</li>
+          <li>Mandi perlahan-lahan dengan air atau sabun tanpa bau</li>
+          <li>Menukar kepada set ihram kedua yang bersih</li>
+          <li>Wangian pada badan yang dipakai <em>sebelum</em> berniat</li>
+        </ul>
+      </div>
+      <div class="box" data-l="en"><strong>Broke a rule by accident?</strong> Stop straight away. Mistakes made by forgetting or not knowing usually have no penalty in the Shafi'i school. If you did it on purpose or you're unsure, ask your group leader or an ustaz/ustazah, as you may need to pay a penalty (<span class="term">Dam</span>).</div>
+      <div class="box" data-l="ms"><strong>Terlanggar larangan tanpa sengaja?</strong> Berhenti serta-merta. Dalam mazhab Syafie, kesalahan kerana terlupa atau tidak tahu biasanya tidak dikenakan dam. Jika sengaja atau tidak pasti, tanya mutawwif atau ustaz/ustazah kerana anda mungkin perlu membayar <span class="term">dam</span>.</div>
     </div>
   </details>
 
   <details class="card" id="more-miqat">
-    <summary><span class="emoji">📍</span>Where is the Miqat?</summary>
+    <summary><span class="emoji">📍</span><span data-l="en">Where is the Miqat?</span><span data-l="ms">Di mana Miqat?</span></summary>
     <div class="inner">
-      <h3>From Madinah</h3>
-      <p><strong>Bir Ali</strong> (Dhul Hulayfah). Put on Ihram at your hotel and make your intention at the Bir Ali mosque, or on the train when it leaves Madinah.</p>
-      <h3>Flying from Malaysia straight to Jeddah</h3>
-      <p>Crossed in the air, about <strong>30–45 minutes before landing</strong>. Put on Ihram before boarding (or at least 2 hours before landing), and make your intention when the crew announces the Miqat.</p>
-      <div class="box warn"><strong>Don't wait until Jeddah airport.</strong> Jeddah is already past the boundary.</div>
-      <h3>Flying via Doha, Dubai or Abu Dhabi to Jeddah</h3>
-      <p>You cross the Miqat on the <strong>second flight</strong> (into Jeddah). Shower at home, carry your Ihram in your <strong>cabin bag</strong>, and change in the transit airport's washrooms. Make your intention when the crew announces the Miqat. Check with your agency at the briefing.</p>
-      <h3>Another Umrah while in Makkah</h3>
-      <p>Go out to <strong>Masjid Aisha (Tan'im)</strong>, about 7.5 km away, or Ji'ranah. Make your intention there and come back. Check Nusuk for permits.</p>
+      <h3 data-l="en">From Madinah</h3><h3 data-l="ms">Dari Madinah</h3>
+      <p data-l="en"><strong>Bir Ali</strong> (Dhul Hulayfah). Put on Ihram at your hotel and make your intention at the Bir Ali mosque, or on the train when it leaves Madinah.</p>
+      <p data-l="ms"><strong>Bir Ali</strong> (Zulhulaifah). Pakai ihram di hotel dan berniat di Masjid Bir Ali, atau di dalam kereta api apabila bertolak dari Madinah.</p>
+      <h3 data-l="en">Flying from Malaysia straight to Jeddah</h3><h3 data-l="ms">Terbang terus dari Malaysia ke Jeddah</h3>
+      <p data-l="en">Crossed in the air, about <strong>30–45 minutes before landing</strong>. Put on Ihram before boarding (or at least 2 hours before landing), and make your intention when the crew announces the Miqat.</p>
+      <p data-l="ms">Dilalui di udara, kira-kira <strong>30–45 minit sebelum mendarat</strong>. Pakai ihram sebelum menaiki pesawat (atau sekurang-kurangnya 2 jam sebelum mendarat), dan berniat apabila kru mengumumkan Miqat.</p>
+      <div class="box warn" data-l="en"><strong>Don't wait until Jeddah airport.</strong> Jeddah is already past the boundary.</div>
+      <div class="box warn" data-l="ms"><strong>Jangan tunggu hingga lapangan terbang Jeddah.</strong> Jeddah sudah melepasi sempadan Miqat.</div>
+      <h3 data-l="en">Flying via Doha, Dubai or Abu Dhabi to Jeddah</h3><h3 data-l="ms">Transit di Doha, Dubai atau Abu Dhabi ke Jeddah</h3>
+      <p data-l="en">You cross the Miqat on the <strong>second flight</strong> (into Jeddah). Shower at home, carry your Ihram in your <strong>cabin bag</strong>, and change in the transit airport's washrooms. Make your intention when the crew announces the Miqat. Check with your agency at the briefing.</p>
+      <p data-l="ms">Miqat dilalui dalam <strong>penerbangan kedua</strong> (ke Jeddah). Mandi di rumah, bawa ihram dalam <strong>beg kabin</strong>, dan tukar di tandas lapangan terbang transit. Berniat apabila kru mengumumkan Miqat. Sahkan dengan agensi semasa taklimat.</p>
+      <h3 data-l="en">Another Umrah while in Makkah</h3><h3 data-l="ms">Umrah kedua semasa di Makkah</h3>
+      <p data-l="en">Go out to <strong>Masjid Aisha (Tan'im)</strong>, about 7.5 km away, or Ji'ranah. Make your intention there and come back. Check Nusuk for permits.</p>
+      <p data-l="ms">Keluar ke <strong>Masjid Aisyah (Tan'im)</strong>, kira-kira 7.5 km, atau Ji'ranah. Berniat di sana dan kembali ke Masjidil Haram. Semak permit dalam aplikasi Nusuk.</p>
     </div>
   </details>
 
   <details class="card" id="more-typical">
-    <summary><span class="emoji">🗓️</span>What a typical 2-week trip looks like</summary>
+    <summary><span class="emoji">🗓️</span><span data-l="en">What a typical 2-week trip looks like</span><span data-l="ms">Contoh jadual umrah 2 minggu</span></summary>
     <div class="inner">
-      <p class="muted">Most group packages from Malaysia follow a plan like this. Your agency's itinerary will have the exact dates. You can enter yours in <a href="#" data-goto="trip">My Trip</a>.</p>
-      <table class="tbl">
+      <p class="muted" data-l="en">Most group packages from Malaysia follow a plan like this. Your agency's itinerary will have the exact dates. You can enter yours in <a href="#" data-goto="trip">My Trip</a>.</p>
+      <p class="muted" data-l="ms">Kebanyakan pakej berkumpulan dari Malaysia mengikut jadual seperti ini. Jadual agensi anda akan ada tarikh sebenar. Anda boleh masukkannya dalam <a href="#" data-goto="trip">Trip Saya</a>.</p>
+      <table class="tbl" data-l="en">
         <tr><th>When</th><th>What usually happens</th></tr>
         <tr><td><strong>Night before</strong></td><td>Meet at KLIA for a briefing, bag tagging and name tags. Most flights leave late at night.</td></tr>
         <tr><td><strong>Arrival day</strong></td><td>Fly to Jeddah (often via Doha, Dubai or Abu Dhabi), or to Madinah. If you land in Jeddah, you must already be in Ihram. Bus to Makkah, hotel check-in, then <strong>your first Umrah</strong> with the mutawwif, often the same day after little sleep.</td></tr>
@@ -420,34 +534,50 @@
         <tr><td><strong>Extras</strong></td><td>Some packages add a night in <strong>Taif</strong> or a stop in Jeddah before the flight home.</td></tr>
         <tr><td><strong>Going home</strong></td><td>Early start to the airport. Keep Zamzam and dates within your airline's baggage rules.</td></tr>
       </table>
+      <table class="tbl" data-l="ms">
+        <tr><th>Bila</th><th>Apa yang biasanya berlaku</th></tr>
+        <tr><td><strong>Malam sebelum</strong></td><td>Berkumpul di KLIA untuk taklimat, tag bagasi dan tag nama. Kebanyakan penerbangan bertolak lewat malam.</td></tr>
+        <tr><td><strong>Hari tiba</strong></td><td>Terbang ke Jeddah (selalunya transit di Doha, Dubai atau Abu Dhabi), atau ke Madinah. Jika mendarat di Jeddah, anda mesti sudah berihram. Bas ke Makkah, daftar masuk hotel, kemudian <strong>umrah pertama</strong> bersama mutawwif, selalunya pada hari yang sama walaupun kurang tidur.</td></tr>
+        <tr><td><strong>Makkah, 4–5 hari</strong></td><td>Kebanyakannya masa bebas untuk solat dan tawaf. Satu <strong>hari ziarah</strong> (Jabal Nur, Jabal Thur, Arafah, Mina, Muzdalifah). Selalunya ada <strong>umrah kedua</strong> dari Ji'ranah atau Tan'im: pakai ihram di hotel sebelum bas bertolak.</td></tr>
+        <tr><td><strong>Jumaat</strong></td><td>Pergi ke Masjidil Haram kira-kira 2 jam sebelum solat Jumaat. Ia sangat sesak.</td></tr>
+        <tr><td><strong>Ke Madinah</strong></td><td>Biasanya dengan kereta api laju Haramain. Sebelum meninggalkan Makkah, tanya mutawwif tentang <span class="term">tawaf wada'</span> (tawaf selamat tinggal).</td></tr>
+        <tr><td><strong>Madinah, 4–5 hari</strong></td><td>Ziarah dalam Masjid Nabawi bersama mutawwif (Raudhah, salam kepada Rasulullah ﷺ, Baqi'). Satu <strong>hari ziarah</strong>: Quba, Qiblatain, Uhud, Khandaq, ladang kurma. Selebihnya masa bebas.</td></tr>
+        <tr><td><strong>Tambahan</strong></td><td>Sesetengah pakej menambah satu malam di <strong>Taif</strong> atau singgah di Jeddah sebelum pulang.</td></tr>
+        <tr><td><strong>Pulang</strong></td><td>Bertolak awal ke lapangan terbang. Pastikan air zamzam dan kurma mengikut had bagasi syarikat penerbangan.</td></tr>
+      </table>
     </div>
   </details>
 
   <details class="card" id="more-gates-makkah">
-    <summary><span class="emoji">🚪</span>Gate guide: Masjidil Haram (Makkah)</summary>
+    <summary><span class="emoji">🚪</span><span data-l="en">Gate guide: Masjidil Haram (Makkah)</span><span data-l="ms">Panduan pintu: Masjidil Haram (Makkah)</span></summary>
     <div class="inner" data-gates="makkah"></div>
   </details>
 
   <details class="card" id="more-gates-madinah">
-    <summary><span class="emoji">🚪</span>Gate guide: Masjid Nabawi (Madinah)</summary>
+    <summary><span class="emoji">🚪</span><span data-l="en">Gate guide: Masjid Nabawi (Madinah)</span><span data-l="ms">Panduan pintu: Masjid Nabawi (Madinah)</span></summary>
     <div class="inner" data-gates="madinah"></div>
   </details>
 
   <details class="card" id="more-women">
-    <summary><span class="emoji">👩</span>Women &amp; elderly pilgrims</summary>
+    <summary><span class="emoji">👩</span><span data-l="en">Women &amp; elderly pilgrims</span><span data-l="ms">Jemaah wanita &amp; warga emas</span></summary>
     <div class="inner">
-      <ul>
+      <ul data-l="en">
         <li><strong>Period starts before or at the Miqat:</strong> still enter Ihram (shower, dress, intention, Talbiyah). Wait at your hotel and don't enter the mosque. When your period ends, take Ghusl, then do Tawaf, Sa'i and cut your hair.</li>
         <li><strong>Tight dates:</strong> talk to your doctor 4–6 weeks before travelling about tablets that delay your period.</li>
         <li><strong>Walking is hard:</strong> Tawaf and Sa'i can be done in a wheelchair (free ones at some gates if family pushes, or hire an official pusher in a numbered vest) or on an electric scooter on the upper floors.</li>
+      </ul>
+      <ul data-l="ms">
+        <li><strong>Haid sebelum atau ketika di Miqat:</strong> tetap berihram (mandi, berpakaian, berniat, talbiah). Tunggu di hotel dan jangan masuk masjid. Apabila suci, mandi wajib, kemudian lakukan tawaf, saie dan tahallul.</li>
+        <li><strong>Tarikh yang ketat:</strong> berbincang dengan doktor 4–6 minggu sebelum berlepas tentang pil menangguhkan haid.</li>
+        <li><strong>Sukar berjalan:</strong> tawaf dan saie boleh dilakukan dengan kerusi roda (percuma di sesetengah pintu jika ditolak oleh ahli keluarga, atau upah penolak rasmi yang memakai jaket bernombor) atau skuter elektrik di tingkat atas.</li>
       </ul>
     </div>
   </details>
 
   <details class="card" id="more-madinah">
-    <summary><span class="emoji">🕌</span>Visiting Madinah</summary>
+    <summary><span class="emoji">🕌</span><span data-l="en">Visiting Madinah</span><span data-l="ms">Ziarah Madinah</span></summary>
     <div class="inner">
-      <ul>
+      <ul data-l="en">
         <li><strong>Keep your voice low</strong> in the Prophet's Mosque (Masjid an-Nabawi).</li>
         <li><strong>Rawdah:</strong> have your Nusuk QR permit ready. Men and women have separate times. Pray 2 units calmly and make du'a.</li>
         <li><strong>Greeting the Prophet ﷺ:</strong> walk calmly past and say the <a href="#" data-goto="duas" data-dua="salam">salam</a>. Move a little right: <em>"Assalamu 'alayka ya Aba Bakr as-Siddiq"</em>. A little more: <em>"Assalamu 'alayka ya 'Umar ibn al-Khattab"</em>. Face the Qiblah for your own du'a.</li>
@@ -455,13 +585,21 @@
         <li><strong>Mount Uhud:</strong> greet Hamzah and the martyrs.</li>
         <li><strong>Jannat al-Baqi':</strong> the cemetery next to the mosque where many Companions are buried.</li>
       </ul>
+      <ul data-l="ms">
+        <li><strong>Rendahkan suara</strong> di Masjid Nabawi.</li>
+        <li><strong>Raudhah:</strong> sediakan permit QR Nusuk. Lelaki dan wanita mempunyai waktu berasingan. Solat 2 rakaat dengan tenang dan berdoa.</li>
+        <li><strong>Salam kepada Rasulullah ﷺ:</strong> berjalan perlahan dan ucapkan <a href="#" data-goto="duas" data-dua="salam">salam</a>. Ke kanan sedikit: <em>"Assalamu 'alayka ya Aba Bakr as-Siddiq"</em>. Ke kanan lagi: <em>"Assalamu 'alayka ya 'Umar ibn al-Khattab"</em>. Hadap kiblat ketika berdoa untuk diri sendiri.</li>
+        <li><strong>Masjid Quba:</strong> ambil wuduk di hotel, pergi ke sana dan solat 2 rakaat. Pahalanya seperti pahala umrah.</li>
+        <li><strong>Bukit Uhud:</strong> beri salam kepada Saidina Hamzah dan para syuhada.</li>
+        <li><strong>Perkuburan Baqi':</strong> di sebelah masjid, tempat ramai sahabat Nabi dikebumikan.</li>
+      </ul>
     </div>
   </details>
 
   <details class="card" id="more-mistakes">
-    <summary><span class="emoji">⚠️</span>Common mistakes &amp; safety tips</summary>
+    <summary><span class="emoji">⚠️</span><span data-l="en">Common mistakes &amp; safety tips</span><span data-l="ms">Kesilapan biasa &amp; tip keselamatan</span></summary>
     <div class="inner">
-      <ul>
+      <ul data-l="en">
         <li><strong>Waiting until Jeddah airport to start Ihram.</strong> Too late.</li>
         <li><strong>Men praying with the right shoulder bare.</strong> Only bare it during the 7 rounds.</li>
         <li><strong>Hotel or toilet soap is often scented.</strong> Carry your own unscented soap.</li>
@@ -469,57 +607,76 @@
         <li><strong>Getting lost.</strong> Photograph your gate number and agree on a meeting point outside (e.g. the Clock Tower entrance).</li>
         <li><strong>Heat and throat.</strong> Sip room-temperature (not cold) Zamzam. Rest between Zuhur and Asar.</li>
       </ul>
+      <ul data-l="ms">
+        <li><strong>Menunggu hingga lapangan terbang Jeddah untuk berihram.</strong> Sudah terlambat.</li>
+        <li><strong>Lelaki solat dengan bahu kanan terdedah.</strong> Hanya dedahkan semasa 7 pusingan tawaf.</li>
+        <li><strong>Sabun di hotel atau tandas selalunya berbau.</strong> Bawa sabun tanpa bau sendiri.</li>
+        <li><strong>Terlupa bilangan pusingan.</strong> Guna kiraan dalam aplikasi ini. Jika ragu-ragu, ambil bilangan yang lebih sedikit.</li>
+        <li><strong>Sesat.</strong> Ambil gambar nombor pintu dan tetapkan tempat berkumpul di luar (contoh: pintu masuk Clock Tower).</li>
+        <li><strong>Panas dan tekak.</strong> Minum air zamzam suhu bilik (bukan sejuk) sedikit-sedikit. Berehat antara Zohor dan Asar.</li>
+      </ul>
     </div>
   </details>
 
   <details class="card" id="more-rukun">
-    <summary><span class="emoji">⚖️</span>Must-do vs required (Shafi'i)</summary>
+    <summary><span class="emoji">⚖️</span><span data-l="en">Must-do vs required (Shafi'i)</span><span data-l="ms">Rukun dan wajib umrah (Syafie)</span></summary>
     <div class="inner">
-      <p><strong>Must-do (<span class="term">Rukun</span>):</strong> Umrah isn't complete without it.<br><strong>Required (<span class="term">Wajib</span>):</strong> if you miss it, Umrah still counts, but you pay a penalty (<span class="term">Dam</span>: a goat or sheep slaughtered in Makkah, or fasting).</p>
+      <p data-l="en"><strong>Must-do (<span class="term">Rukun</span>):</strong> Umrah isn't complete without it.<br><strong>Required (<span class="term">Wajib</span>):</strong> if you miss it, Umrah still counts, but you pay a penalty (<span class="term">Dam</span>: a goat or sheep slaughtered in Makkah, or fasting).</p>
+      <p data-l="ms"><strong>Rukun:</strong> umrah tidak sah tanpanya.<br><strong>Wajib:</strong> jika ditinggalkan, umrah tetap sah tetapi perlu membayar <span class="term">dam</span> (menyembelih kambing atau biri-biri di Makkah, atau berpuasa).</p>
       <table class="tbl">
-        <tr><th>Part</th><th>Type</th></tr>
-        <tr><td>Intention (Niyyah)</td><td><strong>Must-do</strong></td></tr>
-        <tr><td>Tawaf (7 rounds, with Wudhu)</td><td><strong>Must-do</strong></td></tr>
-        <tr><td>Sa'i (7 walks)</td><td><strong>Must-do</strong></td></tr>
-        <tr><td>Cutting hair</td><td><strong>Must-do</strong></td></tr>
-        <tr><td>Correct order</td><td><strong>Must-do</strong></td></tr>
-        <tr><td>Ihram before the Miqat</td><td>Required</td></tr>
-        <tr><td>Keeping the Ihram rules</td><td>Required</td></tr>
+        <tr><th><span data-l="en">Part</span><span data-l="ms">Perkara</span></th><th><span data-l="en">Type</span><span data-l="ms">Jenis</span></th></tr>
+        <tr><td><span data-l="en">Intention (Niyyah)</span><span data-l="ms">Niat</span></td><td><strong><span data-l="en">Must-do</span><span data-l="ms">Rukun</span></strong></td></tr>
+        <tr><td><span data-l="en">Tawaf (7 rounds, with Wudhu)</span><span data-l="ms">Tawaf (7 pusingan, berwuduk)</span></td><td><strong><span data-l="en">Must-do</span><span data-l="ms">Rukun</span></strong></td></tr>
+        <tr><td><span data-l="en">Sa'i (7 walks)</span><span data-l="ms">Saie (7 kali)</span></td><td><strong><span data-l="en">Must-do</span><span data-l="ms">Rukun</span></strong></td></tr>
+        <tr><td><span data-l="en">Cutting hair</span><span data-l="ms">Bercukur / bergunting</span></td><td><strong><span data-l="en">Must-do</span><span data-l="ms">Rukun</span></strong></td></tr>
+        <tr><td><span data-l="en">Correct order</span><span data-l="ms">Tertib</span></td><td><strong><span data-l="en">Must-do</span><span data-l="ms">Rukun</span></strong></td></tr>
+        <tr><td><span data-l="en">Ihram before the Miqat</span><span data-l="ms">Berihram dari Miqat</span></td><td><span data-l="en">Required</span><span data-l="ms">Wajib</span></td></tr>
+        <tr><td><span data-l="en">Keeping the Ihram rules</span><span data-l="ms">Menjauhi larangan ihram</span></td><td><span data-l="en">Required</span><span data-l="ms">Wajib</span></td></tr>
       </table>
     </div>
   </details>
 
   <details class="card" id="more-glossary">
-    <summary><span class="emoji">📖</span>Glossary: what words mean</summary>
+    <summary><span class="emoji">📖</span><span data-l="en">Glossary: what words mean</span><span data-l="ms">Glosari: maksud istilah</span></summary>
     <div class="inner">
-      <input type="search" class="search" id="glossSearch" placeholder="Search, e.g. Wudhu, Dam, Rawdah…">
+      <input type="search" class="search" id="glossSearch" placeholder="Search, e.g. Wudhu, Dam, Rawdah…" data-ph-ms="Cari, cth. Wuduk, Dam, Raudhah…">
       <dl class="gloss" id="glossList"></dl>
     </div>
   </details>
 
   <details class="card" id="more-settings">
-    <summary><span class="emoji">⚙️</span>Settings</summary>
+    <summary><span class="emoji">⚙️</span><span data-l="en">Settings</span><span data-l="ms">Tetapan</span></summary>
     <div class="inner">
-      <div class="settings-row"><span>Theme</span>
-        <div class="pill" id="themePill">
-          <button data-theme="auto">Auto</button><button data-theme="light">Light</button><button data-theme="dark">Dark</button>
+      <div class="settings-row"><span><span data-l="en">Language</span><span data-l="ms">Bahasa</span></span>
+        <div class="pill" id="langPill">
+          <button data-lang="en">English</button><button data-lang="ms">Melayu</button>
         </div>
       </div>
-      <div class="settings-row"><span>Text size</span>
+      <div class="settings-row"><span><span data-l="en">Theme</span><span data-l="ms">Tema</span></span>
+        <div class="pill" id="themePill">
+          <button data-theme="auto">Auto</button><button data-theme="light"><span data-l="en">Light</span><span data-l="ms">Cerah</span></button><button data-theme="dark"><span data-l="en">Dark</span><span data-l="ms">Gelap</span></button>
+        </div>
+      </div>
+      <div class="settings-row"><span><span data-l="en">Text size</span><span data-l="ms">Saiz teks</span></span>
         <div class="pill" id="sizePill">
           <button data-scale="0.9">S</button><button data-scale="1">M</button><button data-scale="1.15">L</button><button data-scale="1.3">XL</button>
         </div>
       </div>
-      <div class="settings-row"><span>Offline ready</span><span id="offlineState" class="muted">Checking…</span></div>
+      <div class="settings-row"><span><span data-l="en">Offline ready</span><span data-l="ms">Boleh guna tanpa internet</span></span><span id="offlineState" class="muted">…</span></div>
     </div>
   </details>
 
   <details class="card" id="more-about">
-    <summary><span class="emoji">ℹ️</span>About this guide</summary>
-    <div class="inner">
+    <summary><span class="emoji">ℹ️</span><span data-l="en">About this guide</span><span data-l="ms">Tentang panduan ini</span></summary>
+    <div class="inner" data-l="en">
       <p>A simplified Umrah guide for first-timers from Malaysia, following the Shafi'i school. It works offline once you've opened it.</p>
       <p class="muted">Visa, permit and health rules change often: check with your agent, the Nusuk app or the Saudi Ministry of Health before you travel. For religious rulings, ask a qualified ustaz/ustazah. Please have the Arabic text checked by someone fluent before relying on it.</p>
       <p class="muted">Nothing you type or tick leaves your phone. No tracking.</p>
+    </div>
+    <div class="inner" data-l="ms">
+      <p>Panduan umrah ringkas untuk jemaah kali pertama dari Malaysia, mengikut mazhab Syafie. Boleh digunakan tanpa internet selepas dibuka sekali.</p>
+      <p class="muted">Peraturan visa, permit dan kesihatan sering berubah: semak dengan agensi, aplikasi Nusuk atau Kementerian Kesihatan Arab Saudi sebelum berlepas. Untuk soalan hukum, tanya ustaz/ustazah yang bertauliah. Sila minta seseorang yang fasih menyemak teks Arab sebelum bergantung kepadanya.</p>
+      <p class="muted">Apa sahaja yang anda tulis atau tanda tidak keluar dari telefon anda. Tiada penjejakan.</p>
     </div>
   </details>
 </section>
@@ -528,17 +685,17 @@
 
 <nav class="nav" aria-label="Main">
   <button data-tab="steps" class="on" aria-label="Steps">
-    <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.5"/><circle cx="4.5" cy="12" r="1.5"/><circle cx="4.5" cy="18" r="1.5"/></svg>Steps</button>
+    <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.5"/><circle cx="4.5" cy="12" r="1.5"/><circle cx="4.5" cy="18" r="1.5"/></svg><span data-l="en">Steps</span><span data-l="ms">Langkah</span></button>
   <button data-tab="counter" aria-label="Counter">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Counter</button>
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-l="en">Counter</span><span data-l="ms">Kiraan</span></button>
   <button data-tab="duas" aria-label="Du'as">
-    <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h6"/></svg>Du'as</button>
+    <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h6"/></svg><span data-l="en">Du'as</span><span data-l="ms">Doa</span></button>
   <button data-tab="check" aria-label="Checklist">
-    <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 12 2.5 2.5L16 9"/></svg>Checklist</button>
+    <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 12 2.5 2.5L16 9"/></svg><span data-l="en">Checklist</span><span data-l="ms">Senarai</span></button>
   <button data-tab="trip" aria-label="My Trip">
-    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>My Trip</button>
+    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-l="en">My Trip</span><span data-l="ms">Trip Saya</span></button>
   <button data-tab="more" aria-label="More">
-    <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</button>
+    <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span data-l="en">More</span><span data-l="ms">Lagi</span></button>
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

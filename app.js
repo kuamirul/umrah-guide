@@ -1,4 +1,5 @@
-/* My Umrah Guide — app logic. Everything is stored on the device (localStorage). */
+/* My Umrah Guide — app logic. Everything is stored on the device (localStorage).
+   Text shown by this script comes in pairs: L('English', 'Bahasa Melayu'). */
 (function () {
   'use strict';
 
@@ -8,6 +9,27 @@
     get(k, d) { try { const v = localStorage.getItem('ug.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('ug.' + k, JSON.stringify(v)); } catch (e) {} }
   };
+  const root = document.documentElement;
+
+  /* ---------------- Language ---------------- */
+  let lang = root.dataset.lang === 'ms' ? 'ms' : 'en';
+  const L = (en, ms) => (lang === 'ms' ? ms : en);
+  const rerender = []; // functions to call when the language changes
+
+  function setLang(l) {
+    lang = l === 'ms' ? 'ms' : 'en';
+    root.dataset.lang = lang;
+    root.lang = lang;
+    try { localStorage.setItem('ug.lang', lang); } catch (e) {}
+    $$('[data-ph-ms]').forEach(el => {
+      if (!el.dataset.phEn) el.dataset.phEn = el.placeholder;
+      el.placeholder = lang === 'ms' ? el.dataset.phMs : el.dataset.phEn;
+    });
+    $$('#langPill button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+    rerender.forEach(fn => fn());
+  }
+  $('#langBtn').addEventListener('click', () => { setLang(lang === 'ms' ? 'en' : 'ms'); toast(L('English', 'Bahasa Melayu')); });
+  $$('#langPill button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
 
   function toast(msg) {
     const t = $('#toast');
@@ -28,11 +50,17 @@
 
   /* ---------------- Tabs (bottom nav) ---------------- */
   const onShow = {}; // per-tab hooks, filled in below
+  let currentTab = 'steps';
+  function setTitle() {
+    const scr = $('#screen-' + currentTab);
+    $('#title').textContent = scr ? (lang === 'ms' && scr.dataset.titleMs ? scr.dataset.titleMs : scr.dataset.title) : '';
+  }
+  rerender.push(setTitle);
   function showTab(name, opts = {}) {
+    currentTab = name;
     $$('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + name));
     $$('.nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-    const scr = $('#screen-' + name);
-    $('#title').textContent = scr ? scr.dataset.title : '';
+    setTitle();
     store.set('tab', name);
     if (!opts.keepScroll) window.scrollTo({ top: 0 });
     if (name === 'counter') wake.apply();
@@ -58,8 +86,7 @@
     const a = e.target.closest('[data-goto]');
     if (!a) return;
     e.preventDefault();
-    const tab = a.dataset.goto;
-    showTab(tab);
+    showTab(a.dataset.goto);
     if (a.dataset.mode) counter.setMode(a.dataset.mode);
     if (a.dataset.stepGo) showStep(a.dataset.stepGo);
     if (a.dataset.dua) {
@@ -93,38 +120,45 @@
       this.render();
     },
     undo() {
-      if (this.counts[this.mode] > 0) { this.counts[this.mode]--; this.save(); this.render(); toast('Undone'); }
+      if (this.counts[this.mode] > 0) { this.counts[this.mode]--; this.save(); this.render(); toast(L('Undone', 'Dibatalkan')); }
     },
     reset() {
-      const label = this.mode === 'tawaf' ? 'Tawaf' : "Sa'i";
       if (this.counts[this.mode] === 0) return;
-      if (confirm('Reset the ' + label + ' count to 0?')) { this.counts[this.mode] = 0; this.save(); this.render(); }
+      const q = this.mode === 'tawaf'
+        ? L('Reset the Tawaf count to 0?', 'Set semula kiraan tawaf kepada 0?')
+        : L("Reset the Sa'i count to 0?", 'Set semula kiraan saie kepada 0?');
+      if (confirm(q)) { this.counts[this.mode] = 0; this.save(); this.render(); }
     },
     save() { store.set('counts', this.counts); },
 
     render() {
       const m = this.mode, c = this.counts[m];
       $('#countBig').textContent = c;
-      $('#countOf').textContent = m === 'tawaf' ? 'of 7 rounds done' : 'of 7 walks done';
+      $('#countOf').textContent = m === 'tawaf' ? L('of 7 rounds done', 'daripada 7 pusingan') : L('of 7 walks done', 'daripada 7 kali');
       $('#ringBar').setAttribute('stroke-dashoffset', String(CIRC * (1 - c / 7)));
       const btn = $('#tapBtn');
       const next = c + 1;
       const dir = $('#direction'), hint = $('#hint');
 
       if (m === 'tawaf') {
-        btn.textContent = c >= 7 ? 'Tawaf complete' : 'Round ' + next + ' done';
-        dir.textContent = c >= 7 ? '' : 'Now on round ' + next;
+        btn.textContent = c >= 7 ? L('Tawaf complete', 'Tawaf selesai') : L('Round ' + next + ' done', 'Pusingan ' + next + ' selesai');
+        dir.textContent = c >= 7 ? '' : L('Now on round ' + next, 'Sekarang pusingan ke-' + next);
         if (c >= 7) hint.textContent = '';
-        else if (next <= 3) hint.textContent = 'Kaaba on your left. Men: walk briskly if there\'s space (rounds 1–3). Tap when you reach the green light again.';
-        else hint.textContent = 'Kaaba on your left. Walk normally. Tap when you reach the Black Stone green light again.';
+        else if (next <= 3) hint.textContent = L("Kaaba on your left. Men: walk briskly if there's space (rounds 1–3). Tap when you reach the green light again.",
+                                                  'Kaabah di sebelah kiri. Lelaki: berjalan cepat jika ada ruang (pusingan 1–3). Tekan apabila sampai semula ke lampu hijau.');
+        else hint.textContent = L('Kaaba on your left. Walk normally. Tap when you reach the Black Stone green light again.',
+                                  'Kaabah di sebelah kiri. Berjalan biasa. Tekan apabila sampai semula ke lampu hijau Hajar Aswad.');
       } else {
-        btn.textContent = c >= 7 ? "Sa'i complete" : 'Walk ' + next + ' done';
+        btn.textContent = c >= 7 ? L("Sa'i complete", 'Saie selesai') : L('Walk ' + next + ' done', 'Kali ke-' + next + ' selesai');
         if (c >= 7) { dir.textContent = ''; hint.textContent = ''; }
         else {
           const fromSafa = next % 2 === 1;
-          dir.textContent = 'Walk ' + next + ': ' + (fromSafa ? 'Safa → Marwah' : 'Marwah → Safa');
-          hint.textContent = (next === 7 ? 'Last one! You will finish at Marwah. ' : '') +
-            'Men: jog lightly between the green lights. Tap when you arrive at ' + (fromSafa ? 'Marwah' : 'Safa') + ' and have made du\'a.';
+          const route = fromSafa ? 'Safa → Marwah' : 'Marwah → Safa';
+          const to = fromSafa ? 'Marwah' : 'Safa';
+          dir.textContent = L('Walk ' + next + ': ', 'Kali ke-' + next + ': ') + route;
+          hint.textContent = (next === 7 ? L('Last one! You will finish at Marwah. ', 'Yang terakhir! Anda akan tamat di Marwah. ') : '') +
+            L('Men: jog lightly between the green lights. Tap when you arrive at ' + to + " and have made du'a.",
+              'Lelaki: berlari-lari anak antara lampu hijau. Tekan apabila sampai di ' + to + ' dan selesai berdoa.');
         }
       }
       btn.disabled = c >= 7;
@@ -132,11 +166,12 @@
       $('#doneSai').classList.toggle('show', m === 'sai' && c >= 7);
     }
   };
+  rerender.push(() => counter.render());
   $$('.mode button').forEach(b => b.addEventListener('click', () => counter.setMode(b.dataset.mode)));
   $('#tapBtn').addEventListener('click', () => counter.add());
   $('#undoBtn').addEventListener('click', () => counter.undo());
   $('#resetBtn').addEventListener('click', () => counter.reset());
-  $$('[data-mode-switch]').forEach(b => b.addEventListener('click', () => { counter.setMode(b.dataset.modeSwitch); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+  $$('[data-mode-switch]').forEach(b => b.addEventListener('click', () => { counter.setMode(b.dataset.modeSwitch); window.scrollTo({ top: 0 }); }));
 
   /* Keep screen awake while on the counter (if the browser supports it) */
   const wake = {
@@ -159,55 +194,55 @@
     if (document.visibilityState === 'visible' && store.get('tab') === 'counter') wake.apply();
   });
 
-  /* ---------------- Checklists ---------------- */
+  /* ---------------- Checklists: [English, Melayu] ---------------- */
   const CHECKLISTS = [
-    { id: 'prep', title: 'Before you go', items: [
-      'Check your travel agency has a valid MOTAC Umrah licence',
-      'Passport valid for 6+ months from arrival',
-      'Name spelled the same on passport, ticket, visa and vaccine certificate',
-      'Visa approved (check the latest rules just before booking and flying)',
-      'Nusuk app installed and visa linked',
-      'Umrah permit booked in Nusuk',
-      'Rawdah permit booked in Nusuk (book weeks ahead)',
-      'Meningitis ACWY vaccine (at least 10 days before arrival) + official certificate',
-      'Flu / pneumonia vaccine (recommended)',
-      'Doctor\'s letter for your regular medicines',
-      'Debts settled, will written, asked family for forgiveness',
-      'Walking 3–5 km a day to build stamina'
+    { id: 'prep', title: ['Before you go', 'Sebelum berlepas'], items: [
+      ['Check your travel agency has a valid MOTAC Umrah licence', 'Pastikan agensi mempunyai lesen umrah MOTAC yang sah'],
+      ['Passport valid for 6+ months from arrival', 'Pasport sah lebih 6 bulan dari tarikh tiba'],
+      ['Name spelled the same on passport, ticket, visa and vaccine certificate', 'Ejaan nama sama pada pasport, tiket, visa dan sijil vaksin'],
+      ['Visa approved (check the latest rules just before booking and flying)', 'Visa diluluskan (semak peraturan terkini sebelum menempah dan berlepas)'],
+      ['Nusuk app installed and visa linked', 'Aplikasi Nusuk dipasang dan visa dipautkan'],
+      ['Umrah permit booked in Nusuk', 'Permit umrah ditempah dalam Nusuk'],
+      ['Rawdah permit booked in Nusuk (book weeks ahead)', 'Permit Raudhah ditempah dalam Nusuk (tempah beberapa minggu awal)'],
+      ['Meningitis ACWY vaccine (at least 10 days before arrival) + official certificate', 'Vaksin meningitis ACWY (sekurang-kurangnya 10 hari sebelum tiba) + sijil rasmi'],
+      ['Flu / pneumonia vaccine (recommended)', 'Vaksin influenza / pneumokokal (digalakkan)'],
+      ["Doctor's letter for your regular medicines", 'Surat doktor untuk ubat-ubatan harian'],
+      ['Debts settled, will written, asked family for forgiveness', 'Hutang dijelaskan, wasiat ditulis, memohon maaf daripada keluarga'],
+      ['Walking 3–5 km a day to build stamina', 'Berjalan 3–5 km sehari untuk stamina']
     ]},
-    { id: 'docs', title: 'Documents & money', items: [
-      'Passport + 2 passport photos (white background)',
-      '2 printed copies of all documents',
-      'Offline copies on phone: visa, permits, vaccine book, insurance, tickets, hotels',
-      'Saudi Riyal cash in small notes (5, 10, 50)',
-      'Debit / multi-currency card, phone tap-to-pay set up'
+    { id: 'docs', title: ['Documents & money', 'Dokumen & wang'], items: [
+      ['Passport + 2 passport photos (white background)', 'Pasport + 2 keping gambar pasport (latar putih)'],
+      ['2 printed copies of all documents', '2 salinan bercetak semua dokumen'],
+      ['Offline copies on phone: visa, permits, vaccine book, insurance, tickets, hotels', 'Salinan dalam telefon (luar talian): visa, permit, buku vaksin, insurans, tiket, hotel'],
+      ['Saudi Riyal cash in small notes (5, 10, 50)', 'Tunai Riyal Saudi dalam not kecil (5, 10, 50)'],
+      ['Debit / multi-currency card, phone tap-to-pay set up', 'Kad debit / pelbagai mata wang, bayaran tap telefon disediakan']
     ]},
-    { id: 'men', title: 'Men', items: [
-      '2 sets of Ihram (2 white unstitched sheets each)',
-      'Ihram belt / money belt',
-      'Open sandals (worn in already)',
-      'Normal modest clothes for after Umrah',
-      'Ihram in cabin bag if flying straight to Jeddah'
+    { id: 'men', title: ['Men', 'Lelaki'], items: [
+      ['2 sets of Ihram (2 white unstitched sheets each)', '2 set kain ihram (setiap set 2 helai kain putih tidak berjahit)'],
+      ['Ihram belt / money belt', 'Tali pinggang ihram / tali pinggang duit'],
+      ['Open sandals (worn in already)', 'Selipar terbuka (sudah biasa dipakai)'],
+      ['Normal modest clothes for after Umrah', 'Pakaian biasa untuk selepas umrah'],
+      ['Ihram in cabin bag if flying straight to Jeddah', 'Ihram dalam beg kabin jika terbang ke Jeddah']
     ]},
-    { id: 'women', title: 'Women', items: [
-      'Loose, modest, non-see-through clothes',
-      'Easy-to-wear hijabs / telekung tops',
-      'Arm sleeves (handsocks)',
-      '4–5 pairs of thick socks + non-slip socks',
-      'Comfortable walking shoes'
+    { id: 'women', title: ['Women', 'Wanita'], items: [
+      ['Loose, modest, non-see-through clothes', 'Pakaian longgar, menutup aurat, tidak jarang'],
+      ['Easy-to-wear hijabs / telekung tops', 'Tudung sarung / telekung atas'],
+      ['Arm sleeves (handsocks)', 'Sarung lengan (handsock)'],
+      ['4–5 pairs of thick socks + non-slip socks', '4–5 pasang stokin tebal + stokin tidak licin'],
+      ['Comfortable walking shoes', 'Kasut berjalan yang selesa']
     ]},
-    { id: 'kit', title: 'Toiletries, health & gadgets', items: [
-      'Unscented soap, shampoo, lip balm, moisturiser, wet wipes',
-      'Plain Vaseline (stops thighs rubbing)',
-      'Small scissors for hair, in CHECKED luggage + nail clippers',
-      'Drawstring bag for shoes',
-      'Travel bidet bottle + tissues',
-      'ORS, paracetamol, lozenges, allergy tablets, blister plasters, masks',
-      'Your regular medicines in original boxes',
-      'Power bank + phone lanyard / crossbody pouch',
-      'Saudi eSIM or roaming plan',
-      'Universal plug adapter (backup)',
-      'Finger counter or Tawaf ring (or use this app)'
+    { id: 'kit', title: ['Toiletries, health & gadgets', 'Kebersihan, kesihatan & gajet'], items: [
+      ['Unscented soap, shampoo, lip balm, moisturiser, wet wipes', 'Sabun, syampu, pelembap bibir, losyen, tisu basah tanpa bau'],
+      ['Plain Vaseline (stops thighs rubbing)', 'Vaseline biasa (elak peha melecet)'],
+      ['Small scissors for hair, in CHECKED luggage + nail clippers', 'Gunting kecil untuk tahallul dalam bagasi DAFTAR MASUK + pemotong kuku'],
+      ['Drawstring bag for shoes', 'Beg serut untuk kasut'],
+      ['Travel bidet bottle + tissues', 'Botol bidet mudah alih + tisu'],
+      ['ORS, paracetamol, lozenges, allergy tablets, blister plasters, masks', 'Garam rehidrasi (ORS), paracetamol, gula-gula tekak, ubat alahan, plaster lecet, pelitup muka'],
+      ['Your regular medicines in original boxes', 'Ubat harian dalam kotak asal'],
+      ['Power bank + phone lanyard / crossbody pouch', 'Power bank + tali telefon / beg silang'],
+      ['Saudi eSIM or roaming plan', 'eSIM Saudi atau pelan perayauan'],
+      ['Universal plug adapter (backup)', 'Penyesuai palam universal (simpanan)'],
+      ['Finger counter or Tawaf ring (or use this app)', 'Pembilang jari atau cincin tawaf (atau guna aplikasi ini)']
     ]}
   ];
   const checked = store.get('checks', {});
@@ -217,30 +252,32 @@
     CHECKLISTS.forEach(g => {
       const card = document.createElement('div');
       card.className = 'card check-group';
-      const done = g.items.filter((_, i) => checked[g.id + i]).length;
-      card.innerHTML = '<h3 style="margin-top:0">' + g.title + ' <span>' + done + '/' + g.items.length + '</span></h3>';
+      const h = document.createElement('h3'); h.style.marginTop = '0';
+      const count = document.createElement('span');
+      const upd = () => { count.textContent = g.items.filter((_, j) => checked[g.id + j]).length + '/' + g.items.length; };
+      h.append(document.createTextNode(L(g.title[0], g.title[1]) + ' '), count); upd();
+      card.append(h);
       const ul = document.createElement('ul');
       ul.className = 'check';
       g.items.forEach((txt, i) => {
         const key = g.id + i;
         const li = document.createElement('li');
-        li.innerHTML = '<label><input type="checkbox"' + (checked[key] ? ' checked' : '') + '><span></span></label>';
-        li.querySelector('span').textContent = txt;
-        li.querySelector('input').addEventListener('change', ev => {
-          if (ev.target.checked) checked[key] = true; else delete checked[key];
-          store.set('checks', checked);
-          const n = g.items.filter((_, j) => checked[g.id + j]).length;
-          card.querySelector('h3 span').textContent = n + '/' + g.items.length;
+        const lab = document.createElement('label');
+        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!checked[key];
+        const sp = document.createElement('span'); sp.textContent = L(txt[0], txt[1]);
+        cb.addEventListener('change', () => {
+          if (cb.checked) checked[key] = true; else delete checked[key];
+          store.set('checks', checked); upd();
         });
-        ul.appendChild(li);
+        lab.append(cb, sp); li.append(lab); ul.append(li);
       });
-      card.appendChild(ul);
-      wrap.appendChild(card);
+      card.append(ul);
+      wrap.append(card);
     });
   }
-  renderChecklists();
+  rerender.push(renderChecklists);
   $('#clearChecks').addEventListener('click', () => {
-    if (!confirm('Untick every item?')) return;
+    if (!confirm(L('Untick every item?', 'Buang semua tanda?'))) return;
     Object.keys(checked).forEach(k => delete checked[k]);
     store.set('checks', checked);
     renderChecklists();
@@ -252,96 +289,95 @@
   let notesT;
   notes.addEventListener('input', () => {
     clearTimeout(notesT);
-    notesT = setTimeout(() => { store.set('notes', notes.value); toast('Notes saved'); }, 600);
+    notesT = setTimeout(() => { store.set('notes', notes.value); toast(L('Notes saved', 'Nota disimpan')); }, 600);
   });
 
-  /* ---------------- Glossary ---------------- */
+  /* ---------------- Glossary: [term EN, term BM, meaning EN, meaning BM] ---------------- */
   const GLOSSARY = [
-    ['The main parts of Umrah', [
-      ['Ihram', 'The special state you enter for Umrah, with its own clothes and rules'],
-      ['Niyyah', 'Intention: deciding in your heart (and saying) that you are doing Umrah'],
-      ['Miqat', 'The boundary around Makkah you must not cross without Ihram'],
-      ['Talbiyah', 'The "Labbayk Allahumma labbayk" chant'],
-      ['Tawaf', 'Walking 7 rounds around the Kaaba'],
-      ["Sa'i", 'Walking 7 times between Safa and Marwah'],
-      ['Halq / Taqsir', 'Shaving the head / trimming the hair'],
-      ['Tahallul', 'Leaving Ihram by cutting your hair'],
-      ['Ishtirat', 'An optional condition in your intention that lets you leave Ihram if illness or a delay stops you']
+    [['The main parts of Umrah', 'Bahagian utama umrah'], [
+      ['Ihram', 'Ihram', 'The special state you enter for Umrah, with its own clothes and rules', 'Keadaan khas semasa umrah, dengan pakaian dan larangannya sendiri'],
+      ['Niyyah', 'Niat', 'Intention: deciding in your heart (and saying) that you are doing Umrah', 'Berazam dalam hati (dan melafazkan) untuk mengerjakan umrah'],
+      ['Miqat', 'Miqat', 'The boundary around Makkah you must not cross without Ihram', 'Sempadan sekitar Makkah yang tidak boleh dilepasi tanpa ihram'],
+      ['Talbiyah', 'Talbiah', 'The "Labbayk Allahumma labbayk" chant', 'Bacaan "Labbaik Allahumma labbaik"'],
+      ['Tawaf', 'Tawaf', 'Walking 7 rounds around the Kaaba', 'Mengelilingi Kaabah sebanyak 7 pusingan'],
+      ["Sa'i", 'Saie', 'Walking 7 times between Safa and Marwah', 'Berjalan 7 kali antara Safa dan Marwah'],
+      ['Halq / Taqsir', 'Bercukur / bergunting', 'Shaving the head / trimming the hair', 'Mencukur kepala / menggunting rambut'],
+      ['Tahallul', 'Tahallul', 'Leaving Ihram by cutting your hair', 'Keluar daripada ihram dengan bercukur atau bergunting'],
+      ['Ishtirat', 'Isytirat', 'An optional condition in your intention that lets you leave Ihram if illness or a delay stops you', 'Syarat dalam niat yang membolehkan keluar ihram jika terhalang oleh sakit atau kelewatan']
     ]],
-    ['Rules and rulings', [
-      ['Rukun', "Must-do part. Umrah isn't complete without it."],
-      ['Wajib', 'Required part. Missing it means a penalty, but Umrah still counts.'],
-      ['Dam', 'Penalty: paying for a goat or sheep to be slaughtered, or fasting'],
-      ['Sunnah / Sunat', "Recommended. You're rewarded for doing it, and it's not a sin to skip it."],
-      ['Makruh', 'Disliked, best avoided'],
-      ["Shafi'i", 'The school of Islamic law followed in Malaysia'],
-      ['Halal', 'Lawful, allowed']
+    [['Rules and rulings', 'Hukum'], [
+      ['Rukun', 'Rukun', "Must-do part. Umrah isn't complete without it.", 'Perkara yang mesti dilakukan. Umrah tidak sah tanpanya.'],
+      ['Wajib', 'Wajib', 'Required part. Missing it means a penalty, but Umrah still counts.', 'Jika ditinggalkan, umrah tetap sah tetapi dikenakan dam.'],
+      ['Dam', 'Dam', 'Penalty: paying for a goat or sheep to be slaughtered, or fasting', 'Denda: menyembelih kambing atau biri-biri, atau berpuasa'],
+      ['Sunnah / Sunat', 'Sunat', "Recommended. You're rewarded for doing it, and it's not a sin to skip it.", 'Digalakkan. Berpahala jika dilakukan, tidak berdosa jika ditinggalkan.'],
+      ['Makruh', 'Makruh', 'Disliked, best avoided', 'Tidak digalakkan, lebih baik dielakkan'],
+      ["Shafi'i", 'Syafie', 'The school of Islamic law followed in Malaysia', 'Mazhab yang diamalkan di Malaysia'],
+      ['Halal', 'Halal', 'Lawful, allowed', 'Dibenarkan']
     ]],
-    ['Cleanliness and prayer', [
-      ['Wudhu', 'Washing before prayer (needed for Tawaf)'],
-      ['Ghusl', 'Full-body ritual shower'],
-      ["Rak'ah", 'One unit of prayer. "Pray 2 rak\'ah" means a short 2-unit prayer.'],
-      ["Du'a", 'Your own personal prayer to Allah, in any language'],
-      ['Dhikr', 'Short phrases remembering Allah, e.g. SubhanAllah, Allahu Akbar'],
-      ['Qiblah', 'The direction of the Kaaba'],
-      ['Aurat', 'Parts of the body that must be covered'],
-      ['Mahram', "A close male relative a woman can't marry (father, brother, son), or her husband"]
+    [['Cleanliness and prayer', 'Bersuci dan solat'], [
+      ['Wudhu', 'Wuduk', 'Washing before prayer (needed for Tawaf)', 'Bersuci sebelum solat (wajib untuk tawaf)'],
+      ['Ghusl', 'Mandi wajib / sunat', 'Full-body ritual shower', 'Mandi meratakan air ke seluruh badan'],
+      ["Rak'ah", 'Rakaat', 'One unit of prayer. "Pray 2 rak\'ah" means a short 2-unit prayer.', 'Satu unit solat. "Solat 2 rakaat" bermaksud solat pendek dua rakaat.'],
+      ["Du'a", 'Doa', 'Your own personal prayer to Allah, in any language', 'Permohonan kepada Allah, dalam apa jua bahasa'],
+      ['Dhikr', 'Zikir', 'Short phrases remembering Allah, e.g. SubhanAllah, Allahu Akbar', 'Lafaz mengingati Allah, cth. SubhanAllah, Allahu Akbar'],
+      ['Qiblah', 'Kiblat', 'The direction of the Kaaba', 'Arah Kaabah'],
+      ['Aurat', 'Aurat', 'Parts of the body that must be covered', 'Bahagian tubuh yang wajib ditutup'],
+      ['Mahram', 'Mahram', "A close male relative a woman can't marry (father, brother, son), or her husband", 'Lelaki yang haram dikahwini (bapa, adik-beradik, anak), atau suami']
     ]],
-    ['Places', [
-      ['Masjid al-Haram / Haram', 'The Grand Mosque in Makkah, with the Kaaba in the middle'],
-      ['Kaaba', 'The black cube-shaped building Muslims face when praying'],
-      ['Mataf', 'The open floor around the Kaaba where Tawaf is done'],
-      ['Hajar al-Aswad', 'The Black Stone, where each round of Tawaf starts and ends (look for the green light)'],
-      ['Rukn al-Yamani', 'The Yemeni corner, the corner just before the Black Stone'],
-      ['Hijr Ismail', 'The low curved wall next to the Kaaba. Walk outside it.'],
-      ['Shazarwan', 'The sloping marble base along the bottom of the Kaaba'],
-      ['Maqam Ibrahim', 'The small gold-and-glass structure near the Kaaba. Pray your 2 units behind it.'],
-      ['Safa and Marwah', "The two small hills at each end of the Sa'i corridor"],
-      ["Mas'a", 'The long corridor between Safa and Marwah'],
-      ['Zamzam', 'Blessed water from the well in Makkah, free from taps all over the mosque'],
-      ["Tan'im / Masjid Aisha", 'The nearest Miqat to Makkah, used for a second Umrah'],
-      ['Bir Ali', 'The Miqat for people coming from Madinah'],
-      ['Masjid an-Nabawi', "The Prophet's Mosque in Madinah"],
-      ['Rawdah', 'A special small area inside it. You need a Nusuk booking to pray there.']
+    [['Places', 'Tempat'], [
+      ['Masjid al-Haram / Haram', 'Masjidil Haram', 'The Grand Mosque in Makkah, with the Kaaba in the middle', 'Masjid besar di Makkah, dengan Kaabah di tengahnya'],
+      ['Kaaba', 'Kaabah', 'The black cube-shaped building Muslims face when praying', 'Binaan berbentuk kiub yang menjadi kiblat umat Islam'],
+      ['Mataf', 'Mataf', 'The open floor around the Kaaba where Tawaf is done', 'Dataran sekeliling Kaabah tempat bertawaf'],
+      ['Hajar al-Aswad', 'Hajar Aswad', 'The Black Stone, where each round of Tawaf starts and ends (look for the green light)', 'Batu hitam, tempat mula dan tamat setiap pusingan tawaf (lihat lampu hijau)'],
+      ['Rukn al-Yamani', 'Rukun Yamani', 'The Yemeni corner, the corner just before the Black Stone', 'Penjuru sebelum Hajar Aswad'],
+      ['Hijr Ismail', 'Hijir Ismail', 'The low curved wall next to the Kaaba. Walk outside it.', 'Tembok rendah separa bulatan di sisi Kaabah. Tawaf di luarnya.'],
+      ['Shazarwan', 'Syazarwan', 'The sloping marble base along the bottom of the Kaaba', 'Tapak marmar condong di bahagian bawah dinding Kaabah'],
+      ['Maqam Ibrahim', 'Makam Ibrahim', 'The small gold-and-glass structure near the Kaaba. Pray your 2 units behind it.', 'Binaan kecil berwarna emas dan kaca berhampiran Kaabah. Solat sunat tawaf di belakangnya.'],
+      ['Safa and Marwah', 'Safa dan Marwah', "The two small hills at each end of the Sa'i corridor", 'Dua bukit kecil di hujung laluan saie'],
+      ["Mas'a", "Mas'a", 'The long corridor between Safa and Marwah', 'Laluan panjang antara Safa dan Marwah'],
+      ['Zamzam', 'Zamzam', 'Blessed water from the well in Makkah, free from taps all over the mosque', 'Air berkat dari telaga di Makkah, percuma di seluruh masjid'],
+      ["Tan'im / Masjid Aisha", "Tan'im / Masjid Aisyah", 'The nearest Miqat to Makkah, used for a second Umrah', 'Miqat terdekat dengan Makkah, untuk umrah kedua'],
+      ['Bir Ali', 'Bir Ali', 'The Miqat for people coming from Madinah', 'Miqat bagi jemaah dari Madinah'],
+      ['Masjid an-Nabawi', 'Masjid Nabawi', "The Prophet's Mosque in Madinah", 'Masjid Rasulullah ﷺ di Madinah'],
+      ['Rawdah', 'Raudhah', 'A special small area inside it. You need a Nusuk booking to pray there.', 'Kawasan khas di dalamnya. Perlu tempahan Nusuk untuk solat di situ.']
     ]],
-    ['Men-only actions', [
-      ["Izar / Rida'", 'The lower and upper white Ihram sheets'],
-      ["Idtiba'", 'Leaving the right shoulder bare (only during Tawaf)'],
-      ['Ramal', 'Walking briskly in rounds 1–3 of Tawaf'],
-      ['Harwalah', "Jogging between the green lights during Sa'i"]
+    [['Men-only actions', 'Khusus lelaki'], [
+      ["Izar / Rida'", "Izar / Rida'", 'The lower and upper white Ihram sheets', 'Kain ihram bawah dan atas'],
+      ["Idtiba'", "Idtiba'", 'Leaving the right shoulder bare (only during Tawaf)', 'Mendedahkan bahu kanan (semasa tawaf sahaja)'],
+      ['Ramal', 'Ramal', 'Walking briskly in rounds 1–3 of Tawaf', 'Berjalan cepat pada pusingan 1–3 tawaf'],
+      ['Harwalah', 'Harwalah', "Jogging between the green lights during Sa'i", 'Berlari-lari anak antara lampu hijau semasa saie']
     ]],
-    ['Travel and other', [
-      ['Nusuk', 'The official Saudi app for visas and permits'],
-      ['MOTAC', 'The Malaysian ministry that licenses Umrah agencies'],
-      ['Mutawwif', 'Your Umrah group guide'],
-      ['Ziarah', 'Visiting holy and historic places'],
-      ['Adab', 'Good manners'],
-      ['ﷺ', '"Sallallahu \'alaihi wasallam", peace and blessings be upon him (said after the Prophet\'s name)']
+    [['Travel and other', 'Perjalanan dan lain-lain'], [
+      ['Nusuk', 'Nusuk', 'The official Saudi app for visas and permits', 'Aplikasi rasmi Saudi untuk visa dan permit'],
+      ['MOTAC', 'MOTAC', 'The Malaysian ministry that licenses Umrah agencies', 'Kementerian Pelancongan, Seni dan Budaya yang melesenkan agensi umrah'],
+      ['Mutawwif', 'Mutawwif', 'Your Umrah group guide', 'Pembimbing jemaah umrah'],
+      ['Ziarah', 'Ziarah', 'Visiting holy and historic places', 'Melawat tempat suci dan bersejarah'],
+      ['Adab', 'Adab', 'Good manners', 'Tatasusila'],
+      ['ﷺ', 'ﷺ', '"Sallallahu \'alaihi wasallam", peace and blessings be upon him (said after the Prophet\'s name)', '"Sallallahu \'alaihi wasallam", selawat selepas menyebut nama Nabi']
     ]]
   ];
-  function renderGlossary(q) {
-    q = (q || '').trim().toLowerCase();
+  function renderGlossary() {
+    const q = ($('#glossSearch').value || '').trim().toLowerCase();
     const dl = $('#glossList');
     dl.innerHTML = '';
     let any = false;
     GLOSSARY.forEach(([group, items]) => {
-      const hits = items.filter(([t, d]) => !q || t.toLowerCase().includes(q) || d.toLowerCase().includes(q));
+      const hits = items.filter(x => !q || x.some(s => s.toLowerCase().includes(q)));
       if (!hits.length) return;
       any = true;
-      const g = document.createElement('div'); g.className = 'grp'; g.textContent = group; dl.appendChild(g);
-      hits.forEach(([t, d]) => {
-        const dt = document.createElement('dt'); dt.textContent = t;
-        const dd = document.createElement('dd'); dd.textContent = d;
+      const g = document.createElement('div'); g.className = 'grp'; g.textContent = L(group[0], group[1]); dl.appendChild(g);
+      hits.forEach(([tEn, tMs, dEn, dMs]) => {
+        const dt = document.createElement('dt'); dt.textContent = L(tEn, tMs === tEn ? tMs : tMs + ' (' + tEn + ')');
+        const dd = document.createElement('dd'); dd.textContent = L(dEn, dMs);
         dl.append(dt, dd);
       });
     });
-    if (!any) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'No match.'; dl.appendChild(p); }
+    if (!any) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = L('No match.', 'Tiada padanan.'); dl.appendChild(p); }
   }
-  renderGlossary('');
-  $('#glossSearch').addEventListener('input', e => renderGlossary(e.target.value));
+  rerender.push(renderGlossary);
+  $('#glossSearch').addEventListener('input', renderGlossary);
 
   /* ---------------- Settings: theme & text size ---------------- */
-  const root = document.documentElement;
   const mq = matchMedia('(prefers-color-scheme: dark)');
   function applyTheme(t) {
     try { localStorage.setItem('ug.theme', t); } catch (e) {}
@@ -373,12 +409,16 @@
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let deferredPrompt = null;
   const tip = $('#installTip'), tipText = $('#installText'), installBtn = $('#installBtn');
-  if (!isStandalone) {
+  function renderInstallTip() {
+    if (isStandalone) return;
     tip.classList.add('show');
     tipText.innerHTML = isIOS
-      ? 'In <strong>Safari</strong>, tap the <strong>Share</strong> button, then <strong>Add to Home Screen</strong>.'
-      : 'In <strong>Chrome</strong>, tap <strong>⋮</strong> then <strong>Install app</strong> (or <strong>Add to Home screen</strong>).';
+      ? L('In <strong>Safari</strong>, tap the <strong>Share</strong> button, then <strong>Add to Home Screen</strong>.',
+          'Dalam <strong>Safari</strong>, tekan butang <strong>Kongsi (Share)</strong>, kemudian <strong>Tambah ke Skrin Utama (Add to Home Screen)</strong>.')
+      : L('In <strong>Chrome</strong>, tap <strong>⋮</strong> then <strong>Install app</strong> (or <strong>Add to Home screen</strong>).',
+          'Dalam <strong>Chrome</strong>, tekan <strong>⋮</strong> kemudian <strong>Pasang aplikasi (Install app)</strong> atau <strong>Tambah ke skrin utama</strong>.');
   }
+  rerender.push(renderInstallTip);
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
     deferredPrompt = e;
@@ -391,26 +431,36 @@
     deferredPrompt = null;
     installBtn.style.display = 'none';
   });
-  window.addEventListener('appinstalled', () => { tip.classList.remove('show'); toast('Installed. You can use it offline.'); });
+  window.addEventListener('appinstalled', () => { tip.classList.remove('show'); toast(L('Installed. You can use it offline.', 'Dipasang. Boleh digunakan tanpa internet.')); });
 
   /* ---------------- Offline (service worker) ---------------- */
-  const offlineState = $('#offlineState');
+  let offline = 'checking';
+  function renderOffline() {
+    $('#offlineState').textContent = {
+      checking: L('Checking…', 'Menyemak…'),
+      ok: L('✅ Yes, works offline', '✅ Ya, boleh guna tanpa internet'),
+      na: L('Not available', 'Tidak tersedia'),
+      unsupported: L('Not supported in this browser', 'Tidak disokong oleh pelayar ini')
+    }[offline];
+  }
+  rerender.push(renderOffline);
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').then(reg => {
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
         nw && nw.addEventListener('statechange', () => {
-          if (nw.state === 'installed' && navigator.serviceWorker.controller) toast('Guide updated. Reopen the app to see changes.');
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) toast(L('Guide updated. Reopen the app to see changes.', 'Panduan dikemas kini. Buka semula aplikasi untuk melihatnya.'));
         });
       });
-    }).catch(() => { offlineState.textContent = 'Not available'; });
-    navigator.serviceWorker.ready.then(() => { offlineState.textContent = '✅ Yes, works offline'; });
+    }).catch(() => { offline = 'na'; renderOffline(); });
+    navigator.serviceWorker.ready.then(() => { offline = 'ok'; renderOffline(); });
   } else {
-    offlineState.textContent = 'Not supported in this browser';
+    offline = 'unsupported';
   }
 
-  /* ---------------- Gate guides (data in gates.js) ---------------- */
-  (function renderGates() {
+  /* ---------------- Gate guides (data in gates.js; *_ms fields are Malay) ---------------- */
+  const pick = (o, k) => (lang === 'ms' && o[k + '_ms'] != null ? o[k + '_ms'] : o[k]);
+  function renderGates() {
     const G = window.GATES;
     if (!G) return;
     const been = store.get('gates', {});
@@ -419,10 +469,10 @@
       wrap.innerHTML = '';
       const intro = document.createElement('p');
       intro.className = 'muted';
-      intro.textContent = 'Tick the places you have been to. ' + G.credit;
+      intro.textContent = L('Tick the places you have been to. ', 'Tandakan tempat yang sudah dilawati. ') + pick(G, 'credit');
       wrap.append(intro);
       (G[city] || []).forEach((sec, si) => {
-        const h = document.createElement('div'); h.className = 'gate-sec'; h.textContent = sec.section;
+        const h = document.createElement('div'); h.className = 'gate-sec'; h.textContent = pick(sec, 'section');
         wrap.append(h);
         sec.items.forEach((it, ii) => {
           const key = city + ':' + si + ':' + ii;
@@ -430,18 +480,21 @@
           const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!been[key];
           cb.addEventListener('change', () => { if (cb.checked) been[key] = true; else delete been[key]; store.set('gates', been); });
           const body = document.createElement('div');
-          const g = document.createElement('div'); g.className = 'g'; g.textContent = it.gate;
-          const n = document.createElement('div'); n.className = 'n'; n.textContent = it.name;
+          const g = document.createElement('div'); g.className = 'g'; g.textContent = pick(it, 'gate');
+          g.dataset.been = L('been', 'sudah');
+          const n = document.createElement('div'); n.className = 'n'; n.textContent = pick(it, 'name');
           body.append(g, n);
-          (it.notes || []).forEach(t => { const p = document.createElement('div'); p.className = 'note'; p.textContent = t; body.append(p); });
-          if (it.warn) { const w = document.createElement('div'); w.className = 'note warn-t'; w.textContent = '⚠️ ' + it.warn; body.append(w); }
-          if (it.ok) { const o = document.createElement('div'); o.className = 'note ok-t'; o.textContent = '✓ ' + it.ok; body.append(o); }
+          (pick(it, 'notes') || []).forEach(t => { const p = document.createElement('div'); p.className = 'note'; p.textContent = t; body.append(p); });
+          const w = pick(it, 'warn'), ok = pick(it, 'ok');
+          if (w) { const e = document.createElement('div'); e.className = 'note warn-t'; e.textContent = '⚠️ ' + w; body.append(e); }
+          if (ok) { const e = document.createElement('div'); e.className = 'note ok-t'; e.textContent = '✓ ' + ok; body.append(e); }
           lab.append(cb, body);
           wrap.append(lab);
         });
       });
     });
-  })();
+  }
+  rerender.push(renderGates);
 
   /* ---------------- My Trip (stored only on this device) ---------------- */
   const trip = (function () {
@@ -451,23 +504,23 @@
     const pad = n => String(n).padStart(2, '0');
     const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
     const parse = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
-    const fmt = (s, o) => { const d = parse(s); return d ? d.toLocaleDateString('en-GB', o) : ''; };
+    const fmt = (s, o) => { const d = parse(s); return d ? d.toLocaleDateString(lang === 'ms' ? 'ms-MY' : 'en-GB', o) : ''; };
     const addDays = (s, n) => { const d = parse(s) || new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const btn = (label, cls, fn) => { const b = el('button', cls, label); b.type = 'button'; b.addEventListener('click', fn); return b; };
+    const dayWord = () => L('Day', 'Hari');
 
     function clean(obj) {
       // Accept only the fields we know, as plain strings (protects against odd files)
       if (!obj || typeof obj !== 'object' || !Array.isArray(obj.days)) throw new Error('Not a trip file');
       const str = v => (typeof v === 'string' ? v : '').slice(0, 4000);
       return {
-        title: str(obj.title) || 'My Umrah trip',
+        title: str(obj.title) || L('My Umrah trip', 'Trip umrah saya'),
         contacts: str(obj.contacts), hotels: str(obj.hotels), flights: str(obj.flights), notes: str(obj.notes),
         days: obj.days.slice(0, 60).map(d => ({ date: /^\d{4}-\d{2}-\d{2}$/.test(d && d.date) ? d.date : '', label: str(d && d.label), place: str(d && d.place), plan: str(d && d.plan) }))
       };
     }
     function save(d) { data = d; store.set('trip', d); renderView(); renderToday(); }
-
     function dayLabel(d, i) { return d.label || String(i + 1); }
 
     /* ----- View ----- */
@@ -476,10 +529,11 @@
       view.hidden = false; edit.hidden = true;
       if (!data) {
         const c = el('div', 'card');
-        c.append(el('h2', null, 'Add your trip plan'));
-        c.append(el('p', null, 'Type in your dates, hotels, flights and the day-by-day plan from your travel agency. You will see what is planned for today at the top of the Steps screen.'));
+        c.append(el('h2', null, L('Add your trip plan', 'Masukkan jadual trip anda')));
+        c.append(el('p', null, L('Type in your dates, hotels, flights and the day-by-day plan from your travel agency. You will see what is planned for today at the top of the Steps screen.',
+                                 'Masukkan tarikh, hotel, penerbangan dan jadual harian daripada agensi anda. Aktiviti hari ini akan dipaparkan di bahagian atas skrin Langkah.')));
         const b = el('div', 'btns');
-        b.append(btn('Create my trip', 'primary', () => openEdit(null)), btn('Load a trip file', '', () => fileIn.click()));
+        b.append(btn(L('Create my trip', 'Cipta trip saya'), 'primary', () => openEdit(null)), btn(L('Load a trip file', 'Buka fail trip'), '', () => fileIn.click()));
         c.append(b);
         view.append(c);
         return;
@@ -487,14 +541,15 @@
       const head = el('div', 'trip-head');
       head.append(el('h2', null, data.title));
       const first = data.days.find(d => d.date), last = [...data.days].reverse().find(d => d.date);
-      if (first && last) head.append(el('p', 'muted', fmt(first.date, { day: 'numeric', month: 'short', year: 'numeric' }) + ' – ' + fmt(last.date, { day: 'numeric', month: 'short', year: 'numeric' })));
+      const o = { day: 'numeric', month: 'short', year: 'numeric' };
+      if (first && last) head.append(el('p', 'muted', fmt(first.date, o) + ' – ' + fmt(last.date, o)));
       view.append(head);
 
-      [['📞 Contacts', data.contacts], ['🏨 Hotels', data.hotels], ['✈️ Flights', data.flights], ['📌 Notes', data.notes]].forEach(([t, v]) => {
+      [[L('📞 Contacts', '📞 Hubungan'), data.contacts], [L('🏨 Hotels', '🏨 Hotel'), data.hotels], [L('✈️ Flights', '✈️ Penerbangan'), data.flights], [L('📌 Notes', '📌 Nota'), data.notes]].forEach(([t, v]) => {
         if (!v || !v.trim()) return;
         const d = el('details', 'card');
         const s = el('summary'); s.textContent = t; d.append(s);
-        const inner = el('div', 'inner info', v); d.append(inner);
+        d.append(el('div', 'inner info', v));
         view.append(d);
       });
 
@@ -503,9 +558,11 @@
         const c = el('div', 'card day');
         if (d.date === today) { c.classList.add('today'); c.id = 'tripToday'; }
         else if (d.date && d.date < today) c.classList.add('past');
-        const dn = el('div', 'dn'); dn.append(el('span', null, 'Day'), el('b', null, dayLabel(d, i)));
+        const dn = el('div', 'dn'); dn.append(el('span', null, dayWord()), el('b', null, dayLabel(d, i)));
         const dd = el('div', 'dd');
-        dd.append(el('div', 'meta', fmt(d.date, { weekday: 'short', day: 'numeric', month: 'short' }) || 'No date'));
+        const meta = el('div', 'meta', fmt(d.date, { weekday: 'short', day: 'numeric', month: 'short' }) || L('No date', 'Tiada tarikh'));
+        meta.dataset.today = L('TODAY', 'HARI INI');
+        dd.append(meta);
         if (d.place) dd.append(el('div', 'place', d.place));
         if (d.plan) dd.append(el('div', 'plan', d.plan));
         c.append(dn, dd);
@@ -514,53 +571,57 @@
 
       const b = el('div', 'btns');
       b.append(
-        btn('Edit', 'primary', () => openEdit(data)),
-        btn('Save a backup file', '', exportFile),
-        btn('Load a trip file', '', () => fileIn.click()),
-        btn('Delete trip', 'danger', () => { if (confirm('Delete your trip plan from this phone? Save a backup file first if you want to keep it.')) { data = null; store.set('trip', null); renderView(); renderToday(); } })
+        btn(L('Edit', 'Ubah'), 'primary', () => openEdit(data)),
+        btn(L('Save a backup file', 'Simpan fail sandaran'), '', exportFile),
+        btn(L('Load a trip file', 'Buka fail trip'), '', () => fileIn.click()),
+        btn(L('Delete trip', 'Padam trip'), 'danger', () => {
+          if (confirm(L('Delete your trip plan from this phone? Save a backup file first if you want to keep it.',
+                        'Padam jadual trip daripada telefon ini? Simpan fail sandaran dahulu jika mahu menyimpannya.'))) {
+            data = null; store.set('trip', null); renderView(); renderToday();
+          }
+        })
       );
       view.append(b);
     }
 
     /* ----- Edit ----- */
     function openEdit(src) {
-      const d = src ? JSON.parse(JSON.stringify(src)) : { title: 'My Umrah trip', contacts: '', hotels: '', flights: '', notes: '', days: [{ date: todayStr(), label: '', place: '', plan: '' }] };
+      const d = src ? JSON.parse(JSON.stringify(src)) : { title: L('My Umrah trip', 'Trip umrah saya'), contacts: '', hotels: '', flights: '', notes: '', days: [{ date: todayStr(), label: '', place: '', plan: '' }] };
       view.hidden = true; edit.hidden = false; edit.innerHTML = '';
       const card = el('div', 'card');
       const field = (label, key, multi, ph) => {
         const f = el('div', 'field');
-        const l = el('label', null, label);
         const inp = multi ? el('textarea') : el('input');
         if (!multi) inp.type = 'text';
         inp.value = d[key] || ''; inp.placeholder = ph || '';
         inp.addEventListener('input', () => { d[key] = inp.value; });
-        f.append(l, inp); return f;
+        f.append(el('label', null, label), inp); return f;
       };
-      card.append(el('h2', null, 'Edit my trip'),
-        field('Trip name', 'title', false, 'e.g. Umrah Dec 2026'),
-        field('Contacts', 'contacts', true, 'Agency phone, mutawwif name and phone, family…'),
-        field('Hotels', 'hotels', true, 'Makkah: …\nMadinah: …'),
-        field('Flights', 'flights', true, 'Date, flight number, from → to, times'),
-        field('Notes', 'notes', true, 'Anything else: meeting point, room numbers…'));
+      card.append(el('h2', null, L('Edit my trip', 'Ubah trip saya')),
+        field(L('Trip name', 'Nama trip'), 'title', false, L('e.g. Umrah Dec 2026', 'cth. Umrah Dis 2026')),
+        field(L('Contacts', 'Hubungan'), 'contacts', true, L('Agency phone, mutawwif name and phone, family…', 'Telefon agensi, nama dan telefon mutawwif, keluarga…')),
+        field(L('Hotels', 'Hotel'), 'hotels', true, 'Makkah: …\nMadinah: …'),
+        field(L('Flights', 'Penerbangan'), 'flights', true, L('Date, flight number, from → to, times', 'Tarikh, nombor penerbangan, dari → ke, masa')),
+        field(L('Notes', 'Nota'), 'notes', true, L('Anything else: meeting point, room numbers…', 'Lain-lain: tempat berkumpul, nombor bilik…')));
       edit.append(card);
 
       const daysWrap = el('div');
       function drawDays() {
         daysWrap.innerHTML = '';
-        daysWrap.append(el('h3', null, 'Day by day'));
+        daysWrap.append(el('h3', null, L('Day by day', 'Jadual harian')));
         d.days.forEach((day, i) => {
           const c = el('div', 'card edit-day');
           const r = el('div', 'row2');
-          r.append(el('strong', null, 'Day ' + dayLabel(day, i)));
+          r.append(el('strong', null, dayWord() + ' ' + dayLabel(day, i)));
           const date = el('input'); date.type = 'date'; date.value = day.date; date.addEventListener('change', () => { day.date = date.value; });
-          r.append(date, btn('✕', 'del', () => { if (d.days.length > 1 && confirm('Remove this day?')) { d.days.splice(i, 1); drawDays(); } }));
-          const place = el('input'); place.type = 'text'; place.placeholder = 'Where (e.g. Makkah)'; place.value = day.place; place.addEventListener('input', () => { day.place = place.value; });
-          const plan = el('textarea'); plan.placeholder = 'What is planned'; plan.value = day.plan; plan.addEventListener('input', () => { day.plan = plan.value; });
+          r.append(date, btn('✕', 'del', () => { if (d.days.length > 1 && confirm(L('Remove this day?', 'Buang hari ini?'))) { d.days.splice(i, 1); drawDays(); } }));
+          const place = el('input'); place.type = 'text'; place.placeholder = L('Where (e.g. Makkah)', 'Di mana (cth. Makkah)'); place.value = day.place; place.addEventListener('input', () => { day.place = place.value; });
+          const plan = el('textarea'); plan.placeholder = L('What is planned', 'Aktiviti'); plan.value = day.plan; plan.addEventListener('input', () => { day.plan = plan.value; });
           c.append(r, place, plan);
           daysWrap.append(c);
         });
         const addB = el('div', 'btns');
-        addB.append(btn('+ Add a day', '', () => {
+        addB.append(btn(L('+ Add a day', '+ Tambah hari'), '', () => {
           const prev = d.days[d.days.length - 1];
           const lbl = prev && /^\d+$/.test(prev.label) ? String(+prev.label + 1) : '';
           d.days.push({ date: prev && prev.date ? addDays(prev.date, 1) : todayStr(), label: lbl, place: prev ? prev.place : '', plan: '' });
@@ -573,8 +634,8 @@
       edit.append(daysWrap);
 
       const b = el('div', 'btns');
-      b.append(btn('Save', 'primary', () => { save(clean(d)); toast('Trip saved on this phone'); window.scrollTo({ top: 0 }); }),
-               btn('Cancel', '', () => { renderView(); window.scrollTo({ top: 0 }); }));
+      b.append(btn(L('Save', 'Simpan'), 'primary', () => { save(clean(d)); toast(L('Trip saved on this phone', 'Trip disimpan dalam telefon ini')); window.scrollTo({ top: 0 }); }),
+               btn(L('Cancel', 'Batal'), '', () => { renderView(); window.scrollTo({ top: 0 }); }));
       edit.append(b);
       window.scrollTo({ top: 0 });
     }
@@ -594,10 +655,10 @@
       if (!f) return;
       try {
         const obj = clean(JSON.parse(await f.text()));
-        if (data && !confirm('Replace your current trip with the one in this file?')) return;
+        if (data && !confirm(L('Replace your current trip with the one in this file?', 'Ganti trip semasa dengan trip dalam fail ini?'))) return;
         save(obj);
-        toast('Trip loaded');
-      } catch (e) { alert('Sorry, that file is not a trip file from this app.'); }
+        toast(L('Trip loaded', 'Trip dimuatkan'));
+      } catch (e) { alert(L('Sorry, that file is not a trip file from this app.', 'Maaf, fail itu bukan fail trip daripada aplikasi ini.')); }
     });
 
     /* ----- "Today" card on the Steps screen ----- */
@@ -608,7 +669,7 @@
       if (i < 0) { card.hidden = true; return; }
       const d = data.days[i];
       card.innerHTML = '';
-      card.append(el('div', 'k', 'Today · Day ' + dayLabel(d, i) + (d.place ? ' · ' + d.place : '')));
+      card.append(el('div', 'k', L('Today', 'Hari ini') + ' · ' + dayWord() + ' ' + dayLabel(d, i) + (d.place ? ' · ' + d.place : '')));
       const plan = d.plan || '';
       card.append(el('div', 'p', plan.length > 160 ? plan.slice(0, 157) + '…' : plan));
       card.hidden = false;
@@ -619,13 +680,13 @@
       const t = $('#tripToday');
       if (t) setTimeout(() => jumpTo(t, true), 30);
     };
-    renderView();
-    renderToday();
+    rerender.push(() => { if (edit.hidden) renderView(); renderToday(); });
     return { renderToday };
   })();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') trip.renderToday(); });
 
-  /* ---------------- Restore last position ---------------- */
+  /* ---------------- Start ---------------- */
+  setLang(lang);              // draws every language-dependent part
   counter.setMode(counter.mode);
   showStep(store.get('step', '1'));
   showTab(store.get('tab', 'steps'));

@@ -1,6 +1,6 @@
 # My Umrah Guide
 
-A simple, offline step-by-step Umrah guide for first-timers (Shafi'i school), built as an installable web app (PWA).
+A simple, offline step-by-step Umrah guide for first-timers (Shafi'i school), built as an installable web app (PWA). In **English and Bahasa Melayu**: tap **BM / EN** at the top to switch.
 
 **Features**
 - **Steps:** the 4 steps of Umrah, one action at a time
@@ -25,7 +25,9 @@ Works fully offline after the first visit. No tracking. Everything you type stay
 Open the app once while you have internet. After that it works without signal.
 
 ## Updating the content
-Edit `index.html` (most text) or `app.js` (checklists and glossary). Then **change `VERSION` in `sw.js`** (e.g. `v1` → `v2`) so phones download the new version.
+Edit `index.html` (most text), `app.js` (counter messages, checklists, glossary, My Trip) or `gates.js` (gate guides).
+
+**Two languages:** in `index.html`, each piece of text comes as a pair: `data-l="en"` (English) followed by `data-l="ms"` (Bahasa Melayu). Change both. In `app.js` the pairs look like `L('English', 'Melayu')`; in `gates.js` the Malay fields end in `_ms`. Then **change `VERSION` in `sw.js`** (e.g. `v1` → `v2`) so phones download the new version.
 
 ## Run locally
 ```
