@@ -685,6 +685,97 @@
   })();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') trip.renderToday(); });
 
+  /* ---------------- My places (stored only on this device) ---------------- */
+  (function () {
+    const wrap = $('#places');
+    if (!wrap) return;
+    const TYPES = [
+      ['food', '🍽️', 'Food', 'Makanan'], ['toilet', '🚻', 'Toilet / wudu', 'Tandas / wuduk'],
+      ['baby', '🍼', 'Baby / family', 'Bayi / keluarga'], ['meet', '📍', 'Meeting point', 'Tempat berkumpul'],
+      ['other', '⭐', 'Other', 'Lain-lain']
+    ];
+    const CITIES = [['makkah', 'Makkah', 'Makkah'], ['madinah', 'Madinah', 'Madinah'], ['other', 'Other', 'Lain-lain']];
+    const str = (v, n) => (typeof v === 'string' ? v : '').slice(0, n);
+    const ok = (list, v) => (list.some(x => x[0] === v) ? v : 'other');
+    let places = (store.get('places', []) || []).filter(p => p && typeof p === 'object').slice(0, 300)
+      .map(p => ({ type: ok(TYPES, p.type), city: ok(CITIES, p.city), name: str(p.name, 120), where: str(p.where, 120), note: str(p.note, 500) }));
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const select = (list, value) => {
+      const s = el('select');
+      list.forEach(x => { const o = el('option', null, (x.length > 3 ? x[1] + ' ' : '') + L(x[x.length - 2], x[x.length - 1])); o.value = x[0]; s.append(o); });
+      s.value = value; return s;
+    };
+    let draft = { type: 'food', city: 'makkah', name: '', where: '', note: '' };
+
+    function render() {
+      wrap.innerHTML = '';
+      wrap.append(el('p', 'muted', L('Saved on this phone only. Add places you find useful, like a clean toilet block or a cheap food stall.',
+                                     'Disimpan dalam telefon ini sahaja. Tambah tempat yang berguna, seperti blok tandas yang bersih atau gerai makanan murah.')));
+      const form = el('div', 'place-form');
+      const type = select(TYPES, draft.type), city = select(CITIES, draft.city);
+      const name = el('input'); name.type = 'text'; name.maxLength = 120; name.value = draft.name;
+      name.placeholder = L('Name (e.g. Yemeni rice stall)', 'Nama (cth. gerai nasi Yaman)');
+      const where = el('input'); where.type = 'text'; where.maxLength = 120; where.value = draft.where;
+      where.placeholder = L('Where (e.g. near WC3, Gate 1)', 'Lokasi (cth. dekat WC3, Pintu 1)');
+      const note = el('input'); note.type = 'text'; note.maxLength = 500; note.value = draft.note;
+      note.placeholder = L('Note (price, opening time…)', 'Nota (harga, waktu buka…)');
+      type.addEventListener('change', () => { draft.type = type.value; });
+      city.addEventListener('change', () => { draft.city = city.value; });
+      name.addEventListener('input', () => { draft.name = name.value; });
+      where.addEventListener('input', () => { draft.where = where.value; });
+      note.addEventListener('input', () => { draft.note = note.value; });
+      const row = el('div', 'row2'); row.append(type, city);
+      const add = el('button', 'primary', L('+ Add place', '+ Tambah tempat')); add.type = 'button';
+      add.addEventListener('click', () => {
+        if (!draft.name.trim() && !draft.where.trim()) { toast(L('Type a name or where it is', 'Tulis nama atau lokasinya')); name.focus(); return; }
+        places.push({ type: draft.type, city: draft.city, name: draft.name.trim(), where: draft.where.trim(), note: draft.note.trim() });
+        store.set('places', places);
+        draft = { type: draft.type, city: draft.city, name: '', where: '', note: '' };
+        toast(L('Place saved on this phone', 'Tempat disimpan dalam telefon ini'));
+        render();
+      });
+      const btns = el('div', 'btns'); btns.append(add);
+      form.append(row, name, where, note, btns);
+      wrap.append(form);
+
+      if (!places.length) { wrap.append(el('p', 'muted', L('No places yet.', 'Belum ada tempat.'))); return; }
+      CITIES.forEach(([c]) => {
+        const items = places.map((p, i) => [p, i]).filter(([p]) => p.city === c)
+          .sort((a, b) => TYPES.findIndex(t => t[0] === a[0].type) - TYPES.findIndex(t => t[0] === b[0].type));
+        if (!items.length) return;
+        const cityRow = CITIES.find(x => x[0] === c);
+        wrap.append(el('div', 'gate-sec', L(cityRow[1], cityRow[2])));
+        items.forEach(([p, i]) => {
+          const t = TYPES.find(x => x[0] === p.type);
+          const item = el('div', 'place');
+          item.append(el('span', 'pi', t[1]));
+          const body = el('div', 'pb');
+          body.append(el('div', 'g', p.name || L(t[2], t[3])));
+          if (p.where) body.append(el('div', 'n', p.where));
+          if (p.note) body.append(el('div', 'note', p.note));
+          const del = el('button', 'del', '✕'); del.type = 'button';
+          del.setAttribute('aria-label', L('Delete', 'Padam'));
+          del.addEventListener('click', () => {
+            if (!confirm(L('Delete this place?', 'Padam tempat ini?'))) return;
+            places.splice(i, 1); store.set('places', places); render();
+          });
+          item.append(body, del);
+          wrap.append(item);
+        });
+      });
+    }
+    rerender.push(render);
+  })();
+
+  /* Links that open another card on the More screen */
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-open]');
+    if (!a) return;
+    e.preventDefault();
+    const d = document.getElementById(a.dataset.open);
+    if (d) { d.open = true; jumpTo(d); }
+  });
+
   /* ---------------- Start ---------------- */
   setLang(lang);              // draws every language-dependent part
   counter.setMode(counter.mode);

@@ -298,3 +298,18 @@ input[type="date"] {
 html[data-lang="ms"] [data-l="en"],
 html:not([data-lang="ms"]) [data-l="ms"] { display: none !important; }
 #langBtn { font-size: .85rem; letter-spacing: .02em; }
+
+/* My places */
+.place-form { margin: 8px 0 12px; }
+.place-form .row2 { display: flex; gap: 8px; }
+.place-form select, .place-form input { width: 100%; margin-bottom: 8px; }
+.place-form select { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; }
+.place-form .row2 select { flex: 1; min-width: 0; }
+.place-form .btns button { flex: 1 1 100%; }
+.place { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.place .pi { font-size: 1.2rem; line-height: 1.4; }
+.place .pb { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.place .g { font-weight: 700; }
+.place .n { color: var(--muted); font-size: .92em; }
+.place .note { font-size: .9em; }
+.place .del { border: 0; background: transparent; color: var(--warn); font-size: 1.2rem; padding: 2px 6px; }
