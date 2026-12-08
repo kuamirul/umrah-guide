@@ -18,6 +18,7 @@
   }
 
   /* ---------------- Tabs (bottom nav) ---------------- */
+  const onShow = {}; // per-tab hooks, filled in below
   function showTab(name, opts = {}) {
     $$('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + name));
     $$('.nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
@@ -27,6 +28,7 @@
     if (!opts.keepScroll) window.scrollTo({ top: 0 });
     if (name === 'counter') wake.apply();
     else wake.release();
+    if (onShow[name]) onShow[name]();
   }
   $$('.nav button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
@@ -397,6 +399,188 @@
   } else {
     offlineState.textContent = 'Not supported in this browser';
   }
+
+  /* ---------------- My Trip (stored only on this device) ---------------- */
+  const trip = (function () {
+    const view = $('#tripView'), edit = $('#tripEdit'), fileIn = $('#tripFile');
+    let data = store.get('trip', null);
+
+    const pad = n => String(n).padStart(2, '0');
+    const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+    const parse = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+    const fmt = (s, o) => { const d = parse(s); return d ? d.toLocaleDateString('en-GB', o) : ''; };
+    const addDays = (s, n) => { const d = parse(s) || new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const btn = (label, cls, fn) => { const b = el('button', cls, label); b.type = 'button'; b.addEventListener('click', fn); return b; };
+
+    function clean(obj) {
+      // Accept only the fields we know, as plain strings (protects against odd files)
+      if (!obj || typeof obj !== 'object' || !Array.isArray(obj.days)) throw new Error('Not a trip file');
+      const str = v => (typeof v === 'string' ? v : '').slice(0, 4000);
+      return {
+        title: str(obj.title) || 'My Umrah trip',
+        contacts: str(obj.contacts), hotels: str(obj.hotels), flights: str(obj.flights), notes: str(obj.notes),
+        days: obj.days.slice(0, 60).map(d => ({ date: /^\d{4}-\d{2}-\d{2}$/.test(d && d.date) ? d.date : '', label: str(d && d.label), place: str(d && d.place), plan: str(d && d.plan) }))
+      };
+    }
+    function save(d) { data = d; store.set('trip', d); renderView(); renderToday(); }
+
+    function dayLabel(d, i) { return d.label || String(i + 1); }
+
+    /* ----- View ----- */
+    function renderView() {
+      view.innerHTML = '';
+      view.hidden = false; edit.hidden = true;
+      if (!data) {
+        const c = el('div', 'card');
+        c.append(el('h2', null, 'Add your trip plan'));
+        c.append(el('p', null, 'Type in your dates, hotels, flights and the day-by-day plan from your travel agency. You will see what is planned for today at the top of the Steps screen.'));
+        const b = el('div', 'btns');
+        b.append(btn('Create my trip', 'primary', () => openEdit(null)), btn('Load a trip file', '', () => fileIn.click()));
+        c.append(b);
+        view.append(c);
+        return;
+      }
+      const head = el('div', 'trip-head');
+      head.append(el('h2', null, data.title));
+      const first = data.days.find(d => d.date), last = [...data.days].reverse().find(d => d.date);
+      if (first && last) head.append(el('p', 'muted', fmt(first.date, { day: 'numeric', month: 'short', year: 'numeric' }) + ' – ' + fmt(last.date, { day: 'numeric', month: 'short', year: 'numeric' })));
+      view.append(head);
+
+      [['📞 Contacts', data.contacts], ['🏨 Hotels', data.hotels], ['✈️ Flights', data.flights], ['📌 Notes', data.notes]].forEach(([t, v]) => {
+        if (!v || !v.trim()) return;
+        const d = el('details', 'card');
+        const s = el('summary'); s.textContent = t; d.append(s);
+        const inner = el('div', 'inner info', v); d.append(inner);
+        view.append(d);
+      });
+
+      const today = todayStr();
+      data.days.forEach((d, i) => {
+        const c = el('div', 'card day');
+        if (d.date === today) { c.classList.add('today'); c.id = 'tripToday'; }
+        else if (d.date && d.date < today) c.classList.add('past');
+        const dn = el('div', 'dn'); dn.append(el('span', null, 'Day'), el('b', null, dayLabel(d, i)));
+        const dd = el('div', 'dd');
+        dd.append(el('div', 'meta', fmt(d.date, { weekday: 'short', day: 'numeric', month: 'short' }) || 'No date'));
+        if (d.place) dd.append(el('div', 'place', d.place));
+        if (d.plan) dd.append(el('div', 'plan', d.plan));
+        c.append(dn, dd);
+        view.append(c);
+      });
+
+      const b = el('div', 'btns');
+      b.append(
+        btn('Edit', 'primary', () => openEdit(data)),
+        btn('Save a backup file', '', exportFile),
+        btn('Load a trip file', '', () => fileIn.click()),
+        btn('Delete trip', 'danger', () => { if (confirm('Delete your trip plan from this phone? Save a backup file first if you want to keep it.')) { data = null; store.set('trip', null); renderView(); renderToday(); } })
+      );
+      view.append(b);
+    }
+
+    /* ----- Edit ----- */
+    function openEdit(src) {
+      const d = src ? JSON.parse(JSON.stringify(src)) : { title: 'My Umrah trip', contacts: '', hotels: '', flights: '', notes: '', days: [{ date: todayStr(), label: '', place: '', plan: '' }] };
+      view.hidden = true; edit.hidden = false; edit.innerHTML = '';
+      const card = el('div', 'card');
+      const field = (label, key, multi, ph) => {
+        const f = el('div', 'field');
+        const l = el('label', null, label);
+        const inp = multi ? el('textarea') : el('input');
+        if (!multi) inp.type = 'text';
+        inp.value = d[key] || ''; inp.placeholder = ph || '';
+        inp.addEventListener('input', () => { d[key] = inp.value; });
+        f.append(l, inp); return f;
+      };
+      card.append(el('h2', null, 'Edit my trip'),
+        field('Trip name', 'title', false, 'e.g. Umrah Dec 2026'),
+        field('Contacts', 'contacts', true, 'Agency phone, mutawwif name and phone, family…'),
+        field('Hotels', 'hotels', true, 'Makkah: …\nMadinah: …'),
+        field('Flights', 'flights', true, 'Date, flight number, from → to, times'),
+        field('Notes', 'notes', true, 'Anything else: meeting point, room numbers…'));
+      edit.append(card);
+
+      const daysWrap = el('div');
+      function drawDays() {
+        daysWrap.innerHTML = '';
+        daysWrap.append(el('h3', null, 'Day by day'));
+        d.days.forEach((day, i) => {
+          const c = el('div', 'card edit-day');
+          const r = el('div', 'row2');
+          r.append(el('strong', null, 'Day ' + dayLabel(day, i)));
+          const date = el('input'); date.type = 'date'; date.value = day.date; date.addEventListener('change', () => { day.date = date.value; });
+          r.append(date, btn('✕', 'del', () => { if (d.days.length > 1 && confirm('Remove this day?')) { d.days.splice(i, 1); drawDays(); } }));
+          const place = el('input'); place.type = 'text'; place.placeholder = 'Where (e.g. Makkah)'; place.value = day.place; place.addEventListener('input', () => { day.place = place.value; });
+          const plan = el('textarea'); plan.placeholder = 'What is planned'; plan.value = day.plan; plan.addEventListener('input', () => { day.plan = plan.value; });
+          c.append(r, place, plan);
+          daysWrap.append(c);
+        });
+        const addB = el('div', 'btns');
+        addB.append(btn('+ Add a day', '', () => {
+          const prev = d.days[d.days.length - 1];
+          const lbl = prev && /^\d+$/.test(prev.label) ? String(+prev.label + 1) : '';
+          d.days.push({ date: prev && prev.date ? addDays(prev.date, 1) : todayStr(), label: lbl, place: prev ? prev.place : '', plan: '' });
+          drawDays();
+          daysWrap.lastElementChild.previousElementSibling.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }));
+        daysWrap.append(addB);
+      }
+      drawDays();
+      edit.append(daysWrap);
+
+      const b = el('div', 'btns');
+      b.append(btn('Save', 'primary', () => { save(clean(d)); toast('Trip saved on this phone'); window.scrollTo({ top: 0 }); }),
+               btn('Cancel', '', () => { renderView(); window.scrollTo({ top: 0 }); }));
+      edit.append(b);
+      window.scrollTo({ top: 0 });
+    }
+
+    /* ----- Import / export ----- */
+    function exportFile() {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'my-umrah-trip.json';
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+    fileIn.addEventListener('change', async () => {
+      const f = fileIn.files && fileIn.files[0];
+      fileIn.value = '';
+      if (!f) return;
+      try {
+        const obj = clean(JSON.parse(await f.text()));
+        if (data && !confirm('Replace your current trip with the one in this file?')) return;
+        save(obj);
+        toast('Trip loaded');
+      } catch (e) { alert('Sorry, that file is not a trip file from this app.'); }
+    });
+
+    /* ----- "Today" card on the Steps screen ----- */
+    function renderToday() {
+      const card = $('#todayCard');
+      const t = todayStr();
+      const i = data ? data.days.findIndex(d => d.date === t) : -1;
+      if (i < 0) { card.hidden = true; return; }
+      const d = data.days[i];
+      card.innerHTML = '';
+      card.append(el('div', 'k', 'Today · Day ' + dayLabel(d, i) + (d.place ? ' · ' + d.place : '')));
+      const plan = d.plan || '';
+      card.append(el('div', 'p', plan.length > 160 ? plan.slice(0, 157) + '…' : plan));
+      card.hidden = false;
+    }
+
+    onShow.trip = () => {
+      if (edit.hidden) renderView();
+      const t = $('#tripToday');
+      if (t) setTimeout(() => t.scrollIntoView({ block: 'center' }), 30);
+    };
+    renderView();
+    renderToday();
+    return { renderToday };
+  })();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') trip.renderToday(); });
 
   /* ---------------- Restore last position ---------------- */
   counter.setMode(counter.mode);

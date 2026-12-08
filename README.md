@@ -7,7 +7,8 @@ A simple, offline step-by-step Umrah guide for first-timers (Shafi'i school), bu
 - **Counter:** Tawaf and Sa'i counters (Sa'i shows which way to walk next). Saved if the screen locks.
 - **Du'as:** in Arabic, with how to say each one and what it means
 - **Checklist:** preparation and packing lists, with ticks saved on the phone
-- **More:** Ihram rules, Miqat, women & elderly, Madinah, common mistakes, glossary search, private notes, dark mode, text size
+- **My Trip:** type in or load your own itinerary (dates, hotels, flights, day-by-day plan). It's stored only on the phone, never uploaded. Today's plan shows at the top of the Steps screen. You can save and load a backup `.json` file.
+- **More:** a typical 2-week trip, Ihram rules, Miqat (including transit flights), women & elderly, Madinah, common mistakes, glossary search, private notes, dark mode, text size
 
 Works fully offline after the first visit. No tracking. Everything you type stays on your phone.
 
