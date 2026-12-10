@@ -459,6 +459,13 @@
   }
 
   /* ---------------- Gate guides (data in gates.js; *_ms fields are Malay) ---------------- */
+  function mapLink(href) {
+    const a = document.createElement('a');
+    a.className = 'maplink'; a.href = href; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = L('🗺️ Open in Maps', '🗺️ Buka dalam peta');
+    a.addEventListener('click', e => e.stopPropagation());
+    return a;
+  }
   const pick = (o, k) => (lang === 'ms' && o[k + '_ms'] != null ? o[k + '_ms'] : o[k]);
   function renderGates() {
     const G = window.GATES;
@@ -488,6 +495,7 @@
           const w = pick(it, 'warn'), ok = pick(it, 'ok');
           if (w) { const e = document.createElement('div'); e.className = 'note warn-t'; e.textContent = '⚠️ ' + w; body.append(e); }
           if (ok) { const e = document.createElement('div'); e.className = 'note ok-t'; e.textContent = '✓ ' + ok; body.append(e); }
+          if (it.map) body.append(mapLink('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(it.map)));
           lab.append(cb, body);
           wrap.append(lab);
         });
@@ -697,8 +705,13 @@
     const CITIES = [['makkah', 'Makkah', 'Makkah'], ['madinah', 'Madinah', 'Madinah'], ['other', 'Other', 'Lain-lain']];
     const str = (v, n) => (typeof v === 'string' ? v : '').slice(0, n);
     const ok = (list, v) => (list.some(x => x[0] === v) ? v : 'other');
+    const coords = p => {
+      const lat = Number(p.lat), lng = Number(p.lng);
+      return (isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && p.lat != null && p.lng != null)
+        ? { lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6 } : {};
+    };
     let places = (store.get('places', []) || []).filter(p => p && typeof p === 'object').slice(0, 300)
-      .map(p => ({ type: ok(TYPES, p.type), city: ok(CITIES, p.city), name: str(p.name, 120), where: str(p.where, 120), note: str(p.note, 500) }));
+      .map(p => ({ type: ok(TYPES, p.type), city: ok(CITIES, p.city), name: str(p.name, 120), where: str(p.where, 120), note: str(p.note, 500), ...coords(p) }));
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const select = (list, value) => {
       const s = el('select');
@@ -725,17 +738,33 @@
       where.addEventListener('input', () => { draft.where = where.value; });
       note.addEventListener('input', () => { draft.note = note.value; });
       const row = el('div', 'row2'); row.append(type, city);
+      const loc = el('button', null, draft.lat != null ? L('📍 Location added ✓ (tap to remove)', '📍 Lokasi ditambah ✓ (ketik untuk buang)')
+                                                      : L('📍 Save where I am', '📍 Simpan lokasi saya sekarang'));
+      loc.type = 'button';
+      loc.addEventListener('click', () => {
+        if (draft.lat != null) { delete draft.lat; delete draft.lng; render(); return; }
+        if (!navigator.geolocation) { toast(L('Location is not available on this phone', 'Lokasi tidak tersedia pada telefon ini')); return; }
+        loc.disabled = true; loc.textContent = L('Finding your location…', 'Mencari lokasi anda…');
+        navigator.geolocation.getCurrentPosition(pos => {
+          Object.assign(draft, coords({ lat: pos.coords.latitude, lng: pos.coords.longitude }));
+          toast(L('Location added. Now tap + Add place.', 'Lokasi ditambah. Sekarang ketik + Tambah tempat.'));
+          render();
+        }, () => {
+          toast(L('Could not get your location. Allow location for this app and try again.', 'Tidak dapat lokasi. Benarkan akses lokasi untuk aplikasi ini dan cuba lagi.'));
+          render();
+        }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 });
+      });
       const add = el('button', 'primary', L('+ Add place', '+ Tambah tempat')); add.type = 'button';
       add.addEventListener('click', () => {
-        if (!draft.name.trim() && !draft.where.trim()) { toast(L('Type a name or where it is', 'Tulis nama atau lokasinya')); name.focus(); return; }
-        places.push({ type: draft.type, city: draft.city, name: draft.name.trim(), where: draft.where.trim(), note: draft.note.trim() });
+        if (!draft.name.trim() && !draft.where.trim() && draft.lat == null) { toast(L('Type a name or where it is', 'Tulis nama atau lokasinya')); name.focus(); return; }
+        places.push({ type: draft.type, city: draft.city, name: draft.name.trim(), where: draft.where.trim(), note: draft.note.trim(), ...coords(draft) });
         store.set('places', places);
         draft = { type: draft.type, city: draft.city, name: '', where: '', note: '' };
         toast(L('Place saved on this phone', 'Tempat disimpan dalam telefon ini'));
         render();
       });
       const btns = el('div', 'btns'); btns.append(add);
-      form.append(row, name, where, note, btns);
+      form.append(row, name, where, note, loc, btns);
       wrap.append(form);
 
       if (!places.length) { wrap.append(el('p', 'muted', L('No places yet.', 'Belum ada tempat.'))); return; }
@@ -753,6 +782,7 @@
           body.append(el('div', 'g', p.name || L(t[2], t[3])));
           if (p.where) body.append(el('div', 'n', p.where));
           if (p.note) body.append(el('div', 'note', p.note));
+          if (p.lat != null) body.append(mapLink('https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng));
           const del = el('button', 'del', '✕'); del.type = 'button';
           del.setAttribute('aria-label', L('Delete', 'Padam'));
           del.addEventListener('click', () => {

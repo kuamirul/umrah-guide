@@ -25,7 +25,7 @@ window.GATES = {
         "notes": ["The place where you can see funeral (janazah) prayers being held."], "notes_ms": ["Tempat melihat jenazah disolatkan."] }
     ]},
     { "section": "Women's prayer area facing the Kaaba", "section_ms": "Ruang solat wanita depan Kaabah", "items": [
-      { "gate": "Gate 79", "gate_ms": "Pintu 79", "name": "Bab King Fahd", "name_ms": "Bab Malik Fahd",
+      { "map": "King Fahd Gate, Masjid al-Haram, Makkah", "gate": "Gate 79", "gate_ms": "Pintu 79", "name": "Bab King Fahd", "name_ms": "Bab Malik Fahd",
         "notes": ["Women's prayer area in front of the Kaaba."], "notes_ms": ["Kawasan solat wanita di hadapan Kaabah."] }
     ]},
     { "section": "Free museum", "section_ms": "Muzium percuma", "items": [
@@ -38,15 +38,15 @@ window.GATES = {
         "name": "Take the busy escalator near 1/2M, turn right, then right again", "name_ms": "Naik eskalator 'viral' dekat 1/2M, belok kanan, kemudian kanan lagi",
         "notes": [], "notes_ms": [],
         "warn": "Minimum order 150 riyal per table.", "warn_ms": "Pesanan minimum 150 riyal setiap meja." },
-      { "gate": "Safwah café", "gate_ms": "Safwah Cafe",
+      { "map": "Safwah Tower, Makkah", "gate": "Safwah café", "gate_ms": "Safwah Cafe",
         "name": "Find WC3, at the As Safwa Tower entrance", "name_ms": "Cari WC3, pintu As Safwa Tower",
         "notes": ["Escalator to level 3, turn left, hotel lobby (AlSafwa Hotel)."], "notes_ms": ["Eskalator ke tingkat 3, belok kiri, lobi hotel (AlSafwa Hotel)."],
         "ok": "No minimum order.", "ok_ms": "Tiada pesanan minimum." }
     ]},
     { "section": "Sa'i: Safa and Marwah", "section_ms": "Saie: Safa dan Marwah", "items": [
-      { "gate": "Gate 11", "gate_ms": "Pintu 11", "name": "Bab as-Safa, the Safa end of the Sa'i corridor", "name_ms": "Bab as-Safa, hujung Safa laluan saie",
+      { "map": "Bab As Safa, Masjid al-Haram, Makkah", "gate": "Gate 11", "gate_ms": "Pintu 11", "name": "Bab as-Safa, the Safa end of the Sa'i corridor", "name_ms": "Bab as-Safa, hujung Safa laluan saie",
         "notes": ["Sa'i starts here. Some maps number it 12."], "notes_ms": ["Saie bermula di sini. Sesetengah peta menomborkannya 12."] },
-      { "gate": "Gate 23 (approx.)", "gate_ms": "Pintu 23 (anggaran)", "name": "Bab al-Marwah, the exit after Sa'i", "name_ms": "Bab al-Marwah, pintu keluar selepas saie",
+      { "map": "Al Marwah, Masjid al-Haram, Makkah", "gate": "Gate 23 (approx.)", "gate_ms": "Pintu 23 (anggaran)", "name": "Bab al-Marwah, the exit after Sa'i", "name_ms": "Bab al-Marwah, pintu keluar selepas saie",
         "notes": ["Closest way out to the barbers for your hair cut."], "notes_ms": ["Jalan keluar paling dekat ke kedai gunting rambut untuk bertahallul."],
         "warn": "Guides disagree on this number (23, 25 or 37): follow the 'Marwah' signs.", "warn_ms": "Nombor pintu ini berbeza antara sumber (23, 25 atau 37): ikut papan tanda 'Marwah'." }
     ]},
@@ -57,7 +57,7 @@ window.GATES = {
       { "gate": "Gate 104", "gate_ms": "Pintu 104", "name": "Free childcare centre (opposite Gate 100)", "name_ms": "Pusat jagaan kanak-kanak percuma (bertentangan Pintu 100)",
         "notes": ["First 3 hours free, small fee after that.", "For young children only: age limits are roughly 3–6 (boys) and 3–9 (girls)."], "notes_ms": ["3 jam pertama percuma, ada bayaran kecil selepas itu.", "Untuk kanak-kanak kecil sahaja: had umur lebih kurang 3–6 (lelaki) dan 3–9 (perempuan)."],
         "warn": "Opening hours change outside Ramadan: check on the spot.", "warn_ms": "Waktu operasi berubah di luar Ramadan: semak di tempat." },
-      { "gate": "Gate 1 (King Abdulaziz)", "gate_ms": "Pintu 1 (King Abdulaziz)", "name": "Wheelchair access; free wheelchairs inside", "name_ms": "Laluan kerusi roda; kerusi roda percuma di dalam",
+      { "map": "King Abdulaziz Gate, Masjid al-Haram, Makkah", "gate": "Gate 1 (King Abdulaziz)", "gate_ms": "Pintu 1 (King Abdulaziz)", "name": "Wheelchair access; free wheelchairs inside", "name_ms": "Laluan kerusi roda; kerusi roda percuma di dalam",
         "notes": ["Free wheelchairs are lent inside the mosque (bring ID as a deposit).", "Electric scooters can be rented on the first floor and mezzanine.", "The Mataf ground floor has a wheelchair lane for Tawaf."], "notes_ms": ["Kerusi roda percuma dipinjamkan dalam masjid (bawa kad pengenalan sebagai cagaran).", "Skuter elektrik boleh disewa di tingkat 1 dan mezanin.", "Tingkat bawah Mataf ada lorong kerusi roda untuk tawaf."] }
     ]},
     { "section": "Good to know", "section_ms": "Perlu tahu", "items": [
@@ -81,7 +81,7 @@ window.GATES = {
         "notes": ["Go in about 2 hours before prayer time."], "notes_ms": ["Masuk kira-kira 2 jam sebelum waktu solat."] }
     ]},
     { "section": "Baqi' cemetery", "section_ms": "Perkuburan Baqi'", "items": [
-      { "gate": "Gate 363", "gate_ms": "Pintu 363", "name": "Jannat al-Baqi'", "name_ms": "Perkuburan Baqi'",
+      { "map": "Jannat al-Baqi, Madinah", "gate": "Gate 363", "gate_ms": "Pintu 363", "name": "Jannat al-Baqi'", "name_ms": "Perkuburan Baqi'",
         "notes": ["Men: visit after Subuh."], "notes_ms": ["Lelaki: ziarah selepas Subuh."],
         "warn": "Women may not enter the cemetery.", "warn_ms": "Wanita TIDAK BOLEH masuk ke kawasan perkuburan." }
     ]},
@@ -102,14 +102,14 @@ window.GATES = {
         "notes": ["Walk straight until you see a dome, then take the escalator down."], "notes_ms": ["Jalan terus sampai nampak kubah, kemudian turun eskalator."] }
     ]},
     { "section": "Cash and transport", "section_ms": "ATM dan pengangkutan", "items": [
-      { "gate": "Gate 330", "gate_ms": "Pintu 330", "name": "ATM in Taiba Center", "name_ms": "ATM dalam Taiba Center",
+      { "map": "Taiba Commercial Center, Madinah", "gate": "Gate 330", "gate_ms": "Pintu 330", "name": "ATM in Taiba Center", "name_ms": "ATM dalam Taiba Center",
         "notes": ["Maybank card fee: RM15 per withdrawal."], "notes_ms": ["Caj kad Maybank: RM15 setiap pengeluaran."] },
       { "gate": "Gate 333", "gate_ms": "Pintu 333", "name": "Pick-up point: Careem, buggy, scooter", "name_ms": "Tempat menunggu Careem, buggy, skuter", "notes": [], "notes_ms": [] },
       { "gate": "Gate 310", "gate_ms": "Pintu 310", "name": "Open-top bus to Masjid Quba", "name_ms": "Bas terbuka ke Masjid Quba",
         "notes": ["10 riyal one way."], "notes_ms": ["10 riyal sehala."] }
     ]},
     { "section": "Rawdah and greeting the Prophet ﷺ: men", "section_ms": "Raudhah dan salam kepada Nabi ﷺ: lelaki", "items": [
-      { "gate": "Gate 1", "gate_ms": "Pintu 1", "name": "Bab as-Salam, the traditional way in to greet the Prophet ﷺ", "name_ms": "Bab as-Salam, laluan tradisi untuk memberi salam kepada Nabi ﷺ",
+      { "map": "Bab as-Salam, Al-Masjid an-Nabawi, Madinah", "gate": "Gate 1", "gate_ms": "Pintu 1", "name": "Bab as-Salam, the traditional way in to greet the Prophet ﷺ", "name_ms": "Bab as-Salam, laluan tradisi untuk memberi salam kepada Nabi ﷺ",
         "notes": ["Men's Rawdah queues usually start from this side.", "Your Nusuk QR code becomes active about 2 hours before your slot."], "notes_ms": ["Barisan Raudhah lelaki biasanya bermula dari sebelah sini.", "Kod QR Nusuk aktif kira-kira 2 jam sebelum slot anda."],
         "warn": "Entry points for the Rawdah change: follow the staff and signs.", "warn_ms": "Laluan masuk Raudhah boleh berubah: ikut arahan petugas dan papan tanda." }
     ]}
